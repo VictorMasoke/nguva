@@ -2,34 +2,39 @@
 @font-face { font-family: 'Instrument Serif'; src: url(fonts/InstrumentSerif.ttf) format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Big Shoulders Display'; src: url(fonts/BigShouldersDisplay.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
 
-/* The five colourways from the app. The page takes on whichever one the clock wears. */
-:root, [data-palette="chalk"] {
-  --field: #D9D5CB; --dial: #F0EDE6; --ink: #1A1A1A; --accent: #E0442A; --wheel: #FBFAF7; --wheel-ink: #1A1A1A;
-  --recess: #B3B0AA; --dial-shadow: .2; --hand-shadow: .26; --soft: rgba(26,26,26,.62); --rule: rgba(26,26,26,.16);
+/* The five colourways from the app. The page is the dial: the clock and the page share one surface. */
+:root, [data-palette="linen"] {
+  --surface: #EAE5DC; --ink: #48443E; --hand: #48443E; --hand-light: #7F7C77; --lume: #F0EDE7; --accent: #CF6F55;
+  --wheel: #F7F3EC; --wheel-ink: #48443E; --recess: #BBB7B0; --cast: #59564F; --cast-o: .5; --edge: rgba(255,255,255,.6);
+  --soft: rgba(72,68,62,.68); --rule: rgba(72,68,62,.16);
 }
-[data-palette="ink"] {
-  --field: #0C0C0D; --dial: #17171A; --ink: #ECE8DF; --accent: #FF8A3D; --wheel: #0E0E10; --wheel-ink: #ECE8DF;
-  --recess: #0A0A0C; --dial-shadow: .55; --hand-shadow: .5; --soft: rgba(236,232,223,.62); --rule: rgba(236,232,223,.14);
+[data-palette="sage"] {
+  --surface: #C9D1C2; --ink: #3D4840; --hand: #3D4840; --hand-light: #777F79; --lume: #DADFD5; --accent: #D88E4C;
+  --wheel: #EEF1E9; --wheel-ink: #3D4840; --recess: #A1A79B; --cast: #4C4F4A; --cast-o: .5; --edge: rgba(255,255,255,.6);
+  --soft: rgba(61,72,64,.72); --rule: rgba(61,72,64,.18);
 }
-[data-palette="cobalt"] {
-  --field: #1B3A90; --dial: #2347AA; --ink: #F4F1EA; --accent: #FFC93C; --wheel: #F4F1EA; --wheel-ink: #1B3A90;
-  --recess: #10204D; --dial-shadow: .5; --hand-shadow: .45; --soft: rgba(244,241,234,.7); --rule: rgba(244,241,234,.2);
+[data-palette="mist"] {
+  --surface: #C9D2DA; --ink: #35414C; --hand: #35414C; --hand-light: #727A82; --lume: #DADFE5; --accent: #DC7A5E;
+  --wheel: #EFF3F6; --wheel-ink: #35414C; --recess: #A1A8AE; --cast: #4C5053; --cast-o: .5; --edge: rgba(255,255,255,.6);
+  --soft: rgba(53,65,76,.72); --rule: rgba(53,65,76,.18);
 }
-[data-palette="moss"] {
-  --field: #1D2B25; --dial: #273A32; --ink: #EAE3D1; --accent: #E59A68; --wheel: #EAE3D1; --wheel-ink: #1D2B25;
-  --recess: #121A17; --dial-shadow: .55; --hand-shadow: .5; --soft: rgba(234,227,209,.66); --rule: rgba(234,227,209,.16);
+[data-palette="clay"] {
+  --surface: #E4D1C4; --ink: #553F37; --hand: #553F37; --hand-light: #887873; --lume: #ECE0D8; --accent: #4E8580;
+  --wheel: #F6EDE6; --wheel-ink: #553F37; --recess: #B6A79D; --cast: #574F4A; --cast-o: .5; --edge: rgba(255,255,255,.6);
+  --soft: rgba(85,63,55,.72); --rule: rgba(85,63,55,.18);
 }
-[data-palette="ochre"] {
-  --field: #CB962F; --dial: #DEAA40; --ink: #19160F; --accent: #2146B0; --wheel: #F8F0DE; --wheel-ink: #19160F;
-  --recess: #9F7A2E; --dial-shadow: .26; --hand-shadow: .3; --soft: rgba(25,22,15,.7); --rule: rgba(25,22,15,.2);
+[data-palette="night"] {
+  --surface: #181B1F; --ink: #86837C; --hand: #8D9298; --hand-light: #C9CDD2; --lume: #D9F6E1; --accent: #E3855A;
+  --wheel: #23272C; --wheel-ink: #B9B4A9; --recess: #0D0F11; --cast: #000; --cast-o: .9; --edge: rgba(255,255,255,.32);
+  --glow: #8CFAB8; --text: #D3CFC6; --soft: rgba(201,197,188,.66); --rule: rgba(201,197,188,.14);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--field);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--text, var(--ink));
   font: 400 1.0625rem/1.6 'Jost', system-ui, sans-serif;
   transition: background-color .5s ease, color .5s ease;
   -webkit-font-smoothing: antialiased;
@@ -57,7 +62,7 @@ button { font: inherit; color: inherit; }
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; justify-content: space-between;
   padding: 1.1rem clamp(1.25rem, 4vw, 3.5rem);
-  background: var(--field);
+  background: var(--surface);
   transition: background-color .5s ease;
 }
 .mark { display: inline-flex; align-items: center; gap: .55rem; font-weight: 500; letter-spacing: .02em; text-decoration: none; font-size: 1.1rem; }
@@ -91,13 +96,13 @@ button { font: inherit; color: inherit; }
   text-decoration: none;
   font-weight: 500;
   letter-spacing: .01em;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--text, var(--ink));
   transition: background-color .2s ease, color .2s ease, transform .12s ease;
 }
 .button:active { transform: translateY(1px); }
-.button.solid { background: var(--ink); color: var(--field); }
-.button.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--field); }
-.button.line:hover { background: var(--ink); color: var(--field); }
+.button.solid { background: var(--text, var(--ink)); color: var(--surface); }
+.button.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.button.line:hover { background: var(--text, var(--ink)); color: var(--surface); }
 
 .picker { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); display: grid; gap: 1rem; max-width: 30rem; }
 .picker .row { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; }
@@ -111,7 +116,7 @@ button { font: inherit; color: inherit; }
 }
 .chip::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: .42rem; height: .42rem; margin: -.21rem 0 0 -.21rem; border-radius: 50%; background: var(--a); }
 .chip:hover { transform: scale(1.08); }
-.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--field), 0 0 0 3.5px var(--ink); }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text, var(--ink)); }
 .seg { display: flex; border: 1px solid var(--rule); width: fit-content; }
 .seg button {
   background: transparent; border: 0; padding: .45rem .9rem; cursor: pointer; font-size: .92rem;
@@ -119,7 +124,7 @@ button { font: inherit; color: inherit; }
 }
 .seg button:last-child { border-right: 0; }
 .seg button:hover { color: var(--accent); }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--field); }
+.seg button[aria-pressed="true"] { background: var(--text, var(--ink)); color: var(--surface); }
 .f-jost { font-family: 'Jost', sans-serif; }
 .f-instrument { font-family: 'Instrument Serif', serif; font-size: 1.05rem !important; }
 .f-shoulders { font-family: 'Big Shoulders Display', sans-serif; font-weight: 600; letter-spacing: .02em; }
@@ -129,19 +134,34 @@ button { font: inherit; color: inherit; }
 .hero-clock figcaption { display: flex; flex-direction: column; align-items: center; gap: .1rem; font-size: .85rem; color: var(--soft); }
 #now-showing { font-family: 'Big Shoulders Display', sans-serif; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: .8rem; color: var(--ink); }
 
-#clock .dial { fill: var(--dial); transition: fill .5s ease; }
-#clock .ink { fill: var(--ink); }
-#clock .minor { fill: var(--ink); opacity: .5; }
-#clock .num, #clock .brand { fill: var(--ink); }
-#clock .brand { opacity: .82; }
+#clock .minor { fill: var(--ink); opacity: .45; }
+#clock .num { fill: var(--ink); }
+#clock .mins { fill: var(--ink); opacity: .72; }
+#clock .brand { fill: var(--ink); opacity: .8; }
+#clock .body { fill: var(--ink); }
+#clock .steel { fill: var(--hand); }
+#clock .edge { fill: var(--edge); }
+#clock .hand { fill: var(--hand); }
+#clock .hand-light { fill: var(--hand-light); }
+#clock .lume { fill: var(--lume); }
+#clock .lume-day { stroke: var(--hand); stroke-opacity: .35; stroke-width: .15; }
 #clock .accent { fill: var(--accent); }
-#clock .pin { fill: var(--dial); }
+#clock .needle-light { fill: #fff; opacity: .35; }
 #clock .recess { fill: var(--recess); }
 #clock .wheel { fill: var(--wheel); }
-#clock .shade { fill: #000; opacity: .18; }
+#clock .shade { fill: #000; opacity: .16; }
+#clock .lip { fill: #fff; opacity: .4; }
 #clock .wheel-ink { fill: var(--wheel-ink); }
-#clock .fs-dial { flood-opacity: var(--dial-shadow); }
-#clock .fs-hand { flood-opacity: var(--hand-shadow); }
+#clock .fs-cast { flood-color: var(--cast); flood-opacity: var(--cast-o); }
+#clock .fs-glow { flood-color: var(--glow, transparent); flood-opacity: .9; }
+#clock .st-light { stop-color: var(--hand-light); }
+#clock .st-hand { stop-color: var(--hand); }
+#clock .st-dark { stop-color: var(--hand); stop-opacity: 1; }
+#clock .st-accent-light { stop-color: var(--accent); stop-opacity: .65; }
+#clock .st-accent { stop-color: var(--accent); }
+#clock .st-accent-dark { stop-color: var(--accent); }
+#clock .st-pin-light { stop-color: #f2f2f2; }
+#clock .st-pin-dark { stop-color: #707070; }
 
 .meaning {
   margin: 0; padding: 2.2rem clamp(1.25rem, 4vw, 3.5rem);
@@ -199,5 +219,5 @@ section.looks, section.details, section.install { padding: clamp(4rem, 9vw, 8rem
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  body, .bar, #clock .dial { transition: none; }
+  body, .bar { transition: none; }
 }

@@ -44,7 +44,7 @@ final class NguvaSaverView: ScreenSaverView {
     required init?(coder: NSCoder) { super.init(coder: coder) }
 
     override func draw(_ rect: NSRect) {
-        (clock?.config.palette.colors.field ?? .black).setFill()
+        (clock?.config.palette.colors.surface ?? .black).setFill()
         rect.fill()
     }
 
@@ -77,11 +77,12 @@ final class OptionsSheet: NSObject {
     private let guardPop = NSPopUpButton()
     private let date = NSButton(checkboxWithTitle: "Show the date window", target: nil, action: nil)
     private let dim = NSButton(checkboxWithTitle: "Dim after an hour", target: nil, action: nil)
+    private let minutes = NSButton(checkboxWithTitle: "Minute numbers (5, 10, 15 …)", target: nil, action: nil)
 
     init(config: NguvaConfig, done: @escaping (NguvaConfig?) -> Void) {
         self.config = config
         self.done = done
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 330), styleMask: [.titled], backing: .buffered, defer: false)
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 360), styleMask: [.titled], backing: .buffered, defer: false)
         super.init()
 
         palette.addItems(withTitles: Palette.allCases.map(\.title))
@@ -97,6 +98,7 @@ final class OptionsSheet: NSObject {
         for p in [palette, style, typeface, seconds, guardPop] { p.widthAnchor.constraint(equalToConstant: 190).isActive = true }
         date.state = config.date ? .on : .off
         dim.state = config.dim ? .on : .off
+        minutes.state = config.minutes ? .on : .off
 
         func row(_ label: String, _ control: NSView) -> NSView {
             let l = NSTextField(labelWithString: label)
@@ -121,7 +123,7 @@ final class OptionsSheet: NSObject {
         let stack = NSStackView(views: [title,
                                         row("Colour", palette), row("Dial", style), row("Typeface", typeface),
                                         row("Seconds", seconds), row("Burn-in guard", guardPop),
-                                        row("", date), row("", dim), hint, buttons])
+                                        row("", date), row("", minutes), row("", dim), hint, buttons])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 10
@@ -155,6 +157,7 @@ final class OptionsSheet: NSObject {
         config.burnGuard = BurnGuard.allCases[max(0, guardPop.indexOfSelectedItem)]
         config.date = date.state == .on
         config.dim = dim.state == .on
+        config.minutes = minutes.state == .on
         close(config)
     }
 }

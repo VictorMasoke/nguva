@@ -3,7 +3,7 @@
 <h1 align="center">Nguva for Mac</h1>
 
 <p align="center"><strong>A big, quiet wall-clock screen saver for macOS.</strong><br>
-One minimal analog dial, a real date window, five colourways, three dials, three typefaces, and a burn-in guard.</p>
+Your whole screen becomes the dial: soft colours, raised markers, bevelled hands, minute numbers, a real date window, a glowing Night theme and a burn-in guard.</p>
 
 <p align="center">
   <a href="https://github.com/VictorMasoke/nguva/releases/latest/download/Nguva.dmg"><b>Download Nguva.dmg</b></a> ·
@@ -14,11 +14,11 @@ One minimal analog dial, a real date window, five colourways, three dials, three
 <p align="center">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-1A1A1A">
   <img alt="Universal" src="https://img.shields.io/badge/Apple%20silicon%20%2B%20Intel-universal-1A1A1A">
-  <img alt="Size" src="https://img.shields.io/badge/size-~3%20MB-1A1A1A">
+  <img alt="Size" src="https://img.shields.io/badge/size-~4%20MB-1A1A1A">
   <img alt="Price" src="https://img.shields.io/badge/price-free-E0442A">
 </p>
 
-![Nguva in Chalk: a large off-white analog clock with black hands, a red seconds hand and a date window at three o'clock](docs/assets/shots/chalk.jpg)
+![Nguva in Linen: a soft off-white screen that is the dial, with charcoal bevelled hands, raised markers, minute numbers and a date window at three o'clock](docs/assets/shots/linen.jpg)
 
 *Nguva* is the Shona word for time.
 
@@ -38,25 +38,27 @@ One minimal analog dial, a real date window, five colourways, three dials, three
 
 | | |
 |---|---|
-| **Big** | The dial fills most of the screen's height, on a wall of its own colour. |
-| **Date window** | A cut-out at three o'clock, like a real watch: recessed frame, date wheel, and the shadow of the dial's edge. Changes at midnight. |
-| **Five colourways** | Chalk, Ink, Cobalt, Moss and Ochre. Each uses at most five colours. |
-| **Three dials** | *Numerals* (Bauhaus-style figures), *Index* (batons), *Quiet* (dots and four bars). |
+| **One surface** | The whole screen is the dial. No disc, no border: just markers and hands on a soft, lit, matte surface. |
+| **Real depth** | Raised hour markers with a lit top edge and a cast shadow. Two-tone bevelled hands at three heights, each casting its own shadow. A domed centre cap. |
+| **Night** | A dark dial with steel hands and markers whose luminous inserts glow, like a real watch in the dark. |
+| **Minute numbers** | 5, 10, 15 … 60 around the minute track (can be turned off). |
+| **Date window** | A cut-out at three o'clock: recessed frame, date wheel, and the shadow of the dial's edge. Changes at midnight. |
+| **Five soft colourways** | Linen, Sage, Mist, Clay and Night. Muted, low-contrast colours. |
+| **Three dials** | *Numerals* (Bauhaus-style figures), *Index* (framed batons with lume), *Quiet* (dots and four bars). |
 | **Three typefaces** | Jost, Instrument Serif and Big Shoulders Display, bundled under the SIL Open Font License. |
 | **Seconds hand** | Smooth sweep, a ticking hand with a little spring, or none. |
 | **Burn-in guard** | The clock drifts slowly across the screen. *Strong* adds wider drift and a slow size breathing. Optional dimming after an hour. |
-| **Crisp everywhere** | Every part is drawn as vectors, sharp on any display from a MacBook Air to a 6K monitor. |
-| **Near-zero CPU** | The hands are Core Animation spins on the GPU. |
+| **Crisp, light** | Vectors at any resolution; the hands are Core Animation spins on the GPU, so CPU use is close to zero. |
 | **Two ways to set it up** | The Nguva app with a live preview, or *Options…* in System Settings › Screen Saver. |
 
 ## Looks
 
 | | |
 |---|---|
-| ![Ink, Index dial](docs/assets/shots/ink.jpg) | ![Cobalt, Quiet dial](docs/assets/shots/cobalt.jpg) |
-| Ink · Index · Big Shoulders | Cobalt · Quiet · Instrument Serif |
-| ![Moss, Numerals dial](docs/assets/shots/moss.jpg) | ![Ochre, Index dial](docs/assets/shots/ochre.jpg) |
-| Moss · Numerals · Instrument Serif | Ochre · Index · Jost |
+| ![Night, Index dial with glowing lume](docs/assets/shots/night.jpg) | ![Sage, Quiet dial](docs/assets/shots/sage.jpg) |
+| Night · Index · Jost | Sage · Quiet · Instrument Serif |
+| ![Mist, Index dial](docs/assets/shots/mist.jpg) | ![Clay, Numerals dial](docs/assets/shots/clay.jpg) |
+| Mist · Index · Big Shoulders | Clay · Numerals · Instrument Serif |
 
 The app, with its live preview:
 
@@ -91,7 +93,7 @@ The hands move all the time, and the drift is smooth enough that you won't notic
 
 ## Performance
 
-Each hand is a Core Animation layer with one infinite rotation animation, so the window server's GPU does the turning. The code wakes once a second to check the time, keep the hands in step after sleep, and move the ticking seconds hand. The saver measures well under 1% of a CPU core. The whole app, with the saver and three fonts inside, is about 3 MB.
+Each hand is a Core Animation layer with one infinite rotation animation, so the window server's GPU does the turning. The code wakes once a second to check the time, keep the hands in step after sleep, and move the ticking seconds hand. The saver measures well under 1% of a CPU core. The whole app, with the saver and three fonts inside, is about 4 MB.
 
 ## Build from source
 
@@ -124,7 +126,8 @@ Fonts/       the three bundled OFL typefaces and their licences
 docs/        the website (GitHub Pages)
 ```
 
-- **Rendering.** The dial is a tree of small `CALayer`s: plain coloured layers for the disc, markers and hands, and tiny drawn layers for numerals and the date window. Nothing is one big bitmap, so memory stays low at 6K and edges stay sharp.
+- **Rendering.** The clock is a tree of small `CALayer`s: plain coloured layers for markers, tight `CAShapeLayer`s for the hand facets and lume, and tiny drawn layers for numerals and the date window. The surface is a flat colour with a tiled grain and two soft radial lights. Nothing is one big bitmap, so memory stays low at 6K and edges stay sharp.
+- **Depth.** Raised markers share one cast shadow (a single `shadowPath`) and each has a light sliver offset up-left. Night's lume glows through a coloured shadow with no offset.
 - **Hands.** Each hand gets a `transform.rotation.z` animation lasting 60 s, 1 h or 12 h, repeating forever, started from the current angle. Its shadow is a blurred twin a little lower down that turns with it, so light always falls from above.
 - **Settings.** The app writes `config.json` into the installed saver and re-signs it. The saver also reads `ScreenSaverDefaults` from its Options sheet, and uses whichever copy is newer.
 - **Clean exit.** On macOS 14+ `legacyScreenSaver` keeps old instances alive. The saver leaves on `com.apple.screensaver.willstop`.

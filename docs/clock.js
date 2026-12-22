@@ -1,18 +1,21 @@
-// The Nguva clock in SVG: the same geometry as the Mac app, in units of the dial's radius (100).
+// The Nguva clock in SVG, built like the Mac app: the page is the dial, markers are raised and cast
+// shadows, hands are bevelled, and on Night the lume glows. Units are the dial radius (100).
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.getElementById('clock');
   const root = document.documentElement;
+  const PALETTES = ['linen', 'sage', 'mist', 'clay', 'night'];
+  const saved = localStorage.getItem('nguva.palette');
   const state = {
-    palette: localStorage.getItem('nguva.palette') || 'chalk',
+    palette: PALETTES.includes(saved) ? saved : 'linen',
     dial: localStorage.getItem('nguva.dial') || 'numerals',
     type: localStorage.getItem('nguva.type') || 'jost',
   };
 
   const HANDS = {
-    numerals: { hourL: 50, hourW: 4.6, minL: 88, minW: 3, tail: 7, secL: 86, secW: 0.9, secTail: 20, round: false, cap: 7.2, secCap: 4.2 },
-    index:    { hourL: 56, hourW: 6.2, minL: 88, minW: 4.4, tail: 9, secL: 88, secW: 1.05, secTail: 24, round: false, cap: 8.8, secCap: 5 },
-    quiet:    { hourL: 50, hourW: 3.2, minL: 82, minW: 2.1, tail: 0, secL: 84, secW: 0.65, secTail: 14, round: true, cap: 5, secCap: 3 },
+    numerals: { hour: [50, 10, 5, 3.6, 'point'], minute: [86, 12, 3.6, 2.2, 'point'], sec: [90, 22, 0.8], cap: 7.8, secCap: 4, counter: [3.4, 16] },
+    index:    { hour: [56, 10, 6.6, 6, 'flat'], minute: [88, 12, 4.8, 4.2, 'flat'], sec: [90, 24, 1], cap: 9.2, secCap: 5, counter: [6.6, 17] },
+    quiet:    { hour: [50, 0, 3.2, 3.2, 'round'], minute: [84, 0, 2.2, 2.2, 'round'], sec: [86, 15, 0.6], cap: 5.4, secCap: 3, counter: [5.2, -68] },
   };
   const FONT = { jost: "'Jost'", instrument: "'Instrument Serif'", shoulders: "'Big Shoulders Display'" };
   const SCALE = { jost: 1, instrument: 1.16, shoulders: 1.12 };
@@ -25,94 +28,159 @@
     return n;
   };
   const polar = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
-  const bar = (g, w, l, r, a, cls, round) => {
-    const [x, y] = polar(r, a);
-    el('rect', {
-      x: -w / 2, y: -l / 2, width: w, height: l, rx: round ? w / 2 : w * 0.12, class: cls,
-      transform: `translate(${x.toFixed(3)} ${y.toFixed(3)}) rotate(${(a * 180 / Math.PI).toFixed(3)})`,
-    }, g);
-  };
+  const deg = (a) => (a * 180 / Math.PI).toFixed(3);
+  const pts = (list) => list.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
 
   let arms = {};
   let dateText;
 
+  function filters(defs) {
+    const f = (id, children) => {
+      const n = el('filter', { id, x: '-60%', y: '-60%', width: '220%', height: '220%' }, defs);
+      children(n);
+    };
+    f('cast', (n) => el('feDropShadow', { dx: 0.35, dy: 0.85, stdDeviation: 0.6, class: 'fs-cast' }, n));
+    f('lift1', (n) => el('feDropShadow', { dx: 0.5, dy: 1.2, stdDeviation: 0.9, class: 'fs-cast' }, n));
+    f('lift2', (n) => el('feDropShadow', { dx: 0.8, dy: 2, stdDeviation: 1.2, class: 'fs-cast' }, n));
+    f('lift3', (n) => el('feDropShadow', { dx: 1.2, dy: 3, stdDeviation: 1.5, class: 'fs-cast' }, n));
+    f('glow', (n) => el('feDropShadow', { dx: 0, dy: 0, stdDeviation: 1.8, class: 'fs-glow' }, n));
+    const g = (id, stops) => {
+      const n = el('radialGradient', { id, cx: '36%', cy: '34%', r: '75%' }, defs);
+      stops.forEach(([o, cls]) => el('stop', { offset: o, class: cls }, n));
+    };
+    g('dome', [['0%', 'st-light'], ['55%', 'st-hand'], ['100%', 'st-dark']]);
+    g('dome-accent', [['0%', 'st-accent-light'], ['55%', 'st-accent'], ['100%', 'st-accent-dark']]);
+    g('dome-pin', [['0%', 'st-pin-light'], ['100%', 'st-pin-dark']]);
+  }
+
   function build() {
     svg.textContent = '';
+    const night = state.palette === 'night';
     const defs = el('defs', {}, svg);
-    const f = el('filter', { id: 'lift', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs);
-    el('feDropShadow', { dx: 0, dy: 3, stdDeviation: 4.5, 'flood-color': '#000', class: 'fs-dial' }, f);
-    const hf = el('filter', { id: 'hand', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
-    el('feDropShadow', { dx: 0.5, dy: 1.4, stdDeviation: 1.1, 'flood-color': '#000', class: 'fs-hand' }, hf);
-
-    el('circle', { r: 100, class: 'dial', filter: 'url(#lift)' }, svg);
-    const marks = el('g', {}, svg);
+    filters(defs);
     const tf = state.type;
     const font = `${FONT[tf]}, sans-serif`;
-    let windowAt = 60, brandY = -42;
+    const printed = el('g', {}, svg);
+    const tick = (w, l, r, a, cls) => {
+      const [x, y] = polar(r, a);
+      el('rect', { x: -w / 2, y: -l / 2, width: w, height: l, rx: w * 0.2, class: cls, transform: `translate(${x} ${y}) rotate(${deg(a)})` }, printed);
+    };
+    const label = (s, x, y, size, cls, extra = {}) => {
+      const t = el('text', { x, y, class: cls, 'font-family': font, 'font-size': size, 'text-anchor': 'middle', 'dominant-baseline': 'central', ...extra }, printed);
+      t.textContent = s;
+    };
 
+    // Printed: minute track, numerals, minute numbers, signature.
+    for (let i = 0; i < 60; i++) {
+      if (i % 5 === 0) continue;
+      const a = i / 60 * 2 * Math.PI;
+      if (state.dial === 'quiet') { const [x, y] = polar(93, a); el('circle', { cx: x, cy: y, r: 0.45, class: 'minor' }, printed); }
+      else tick(0.6, 3.6, 92.5, a, 'minor');
+    }
     if (state.dial === 'numerals') {
-      for (let i = 0; i < 60; i++) {
-        const a = i / 60 * 2 * Math.PI;
-        if (i % 5 === 0) bar(marks, 1.6, 7, 90.5, a, 'ink');
-        else bar(marks, 0.65, 3.4, 92.3, a, 'minor');
-      }
       for (let h = 1; h <= 12; h++) {
         if (h === 3) continue;
-        const [x, y] = polar(70, h / 12 * 2 * Math.PI);
-        const t = el('text', {
-          x, y, class: 'num', 'font-family': font, 'font-weight': WEIGHT[tf], 'font-size': 15 * SCALE[tf],
-          'text-anchor': 'middle', 'dominant-baseline': 'central',
-        }, marks);
-        t.textContent = h;
+        const [x, y] = polar(72, h / 12 * 2 * Math.PI);
+        label(h, x, y, 14.5 * SCALE[tf], 'num', { 'font-weight': WEIGHT[tf] });
       }
-      windowAt = 70; brandY = -40;
-    } else if (state.dial === 'index') {
-      for (let i = 0; i < 60; i++) if (i % 5) bar(marks, 0.65, 3.2, 92.5, i / 60 * 2 * Math.PI, 'minor');
-      for (let h = 1; h < 12; h++) bar(marks, 4.6, 20, 83, h / 12 * 2 * Math.PI, 'ink');
-      for (const dx of [-3.4, 3.4]) el('rect', { x: dx - 1.8, y: -93, width: 3.6, height: 20, rx: 0.4, class: 'ink' }, marks);
-      windowAt = 56; brandY = -50;
-    } else {
-      for (let h = 0; h < 12; h++) {
-        const a = h / 12 * 2 * Math.PI;
-        if (h % 3 === 0) bar(marks, 2.6, 13, 84, a, 'ink', true);
-        else { const [x, y] = polar(86, a); el('circle', { cx: x, cy: y, r: 1.7, class: 'ink' }, marks); }
-      }
-      windowAt = 60; brandY = -50;
     }
-
-    const brand = el('text', {
-      x: 0, y: brandY, class: 'brand', 'font-family': font, 'font-size': 4.2 * SCALE[tf],
-      'font-weight': tf === 'shoulders' ? 700 : 500, 'letter-spacing': 1.5, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-    }, marks);
-    brand.textContent = 'NGUVA';
+    for (let m = 5; m <= 60; m += 5) {
+      const [x, y] = polar(105.5, m / 60 * 2 * Math.PI);
+      label(m, x, y, 5 * SCALE[tf], 'mins', { 'font-weight': WEIGHT[tf] });
+    }
+    label('NGUVA', 0, state.dial === 'numerals' ? -40 : -48, 3.8 * SCALE[tf], 'brand',
+      { 'font-weight': tf === 'shoulders' ? 700 : 500, 'letter-spacing': 1.4 });
 
     // Date window at three o'clock.
-    const w = el('g', { transform: `translate(${windowAt} 0)` }, marks);
-    el('rect', { x: -10, y: -7, width: 20, height: 14, rx: 1.4, class: 'recess' }, w);
-    el('rect', { x: -8.95, y: -5.95, width: 17.9, height: 11.9, rx: 0.8, class: 'wheel' }, w);
-    el('rect', { x: -8.95, y: -5.95, width: 17.9, height: 1.6, class: 'shade' }, w);
+    const windowAt = { numerals: 72, index: 56, quiet: 62 }[state.dial];
+    const w = el('g', { transform: `translate(${windowAt} 0)` }, printed);
+    el('rect', { x: -9.5, y: -6.75, width: 19, height: 13.5, rx: 1.3, class: 'recess' }, w);
+    el('rect', { x: -8.5, y: -5.75, width: 17, height: 11.5, rx: 0.7, class: 'wheel' }, w);
+    el('rect', { x: -8.5, y: -5.75, width: 17, height: 2, class: 'shade' }, w);
+    el('rect', { x: -8.5, y: 6.1, width: 17, height: 0.35, class: 'lip' }, w);
     dateText = el('text', {
-      x: 0, y: 0.3, class: 'wheel-ink', 'font-family': font, 'font-size': 9.2 * SCALE[tf],
+      x: 0, y: 0.3, class: 'wheel-ink', 'font-family': font, 'font-size': 8.8 * SCALE[tf],
       'font-weight': tf === 'jost' ? 500 : tf === 'shoulders' ? 600 : 400, 'text-anchor': 'middle', 'dominant-baseline': 'central',
     }, w);
     dateText.textContent = new Date().getDate();
 
+    // Applied: raised hour markers with a lit edge and a cast shadow.
+    const markers = [];
+    if (state.dial === 'numerals') for (let h = 0; h < 12; h++) markers.push([2, 7.5, 90, h / 12 * 2 * Math.PI, false]);
+    if (state.dial === 'index') {
+      for (let h = 1; h < 12; h++) markers.push([5, 20, 82, h / 12 * 2 * Math.PI, false]);
+      markers.push([3.8, 20, null, -3.6, false], [3.8, 20, null, 3.6, false]);
+    }
+    if (state.dial === 'quiet') for (let h = 0; h < 12; h++) markers.push(h % 3 ? [4, 4, 86, h / 12 * 2 * Math.PI, true] : [3, 13, 84, h / 12 * 2 * Math.PI, true]);
+    const applied = el('g', {}, svg);
+    const shadowLayer = el('g', { filter: 'url(#cast)' }, applied);
+    const lumeIn = night || state.dial === 'index';
+    for (const [mw, ml, r, a, round] of markers) {
+      const tr = r === null ? `translate(${a} -82)` : `translate(${polar(r, a).join(' ')}) rotate(${deg(a)})`;
+      const rx = round ? Math.min(mw, ml) / 2 : Math.min(mw, ml) * 0.12;
+      const box = { x: -mw / 2, y: -ml / 2, width: mw, height: ml, rx };
+      el('rect', { ...box, class: 'body', transform: tr }, shadowLayer);
+      const g = el('g', { transform: r === null ? `translate(${a - 0.22} -82.3)` : `translate(${(polar(r, a)[0] - 0.22).toFixed(3)} ${(polar(r, a)[1] - 0.3).toFixed(3)}) rotate(${deg(a)})` }, applied);
+      el('rect', { ...box, class: 'edge' }, g);
+      const b = el('g', { transform: tr }, applied);
+      el('rect', { ...box, class: night ? 'steel' : 'body' }, b);
+      if (lumeIn) {
+        const ins = round ? Math.min(mw, ml) * 0.2 : mw * 0.24;
+        const insY = round ? ins : ml * 0.08;
+        el('rect', { x: -mw / 2 + ins, y: -ml / 2 + insY, width: mw - 2 * ins, height: ml - 2 * insY, rx: round ? (mw - 2 * ins) / 2 : rx * 0.5, class: 'lume', filter: night ? 'url(#glow)' : '' }, b);
+      }
+    }
+
+    // Hands.
     const H = HANDS[state.dial];
-    const hand = (len, wid, tail, cls, extras = []) => {
-      const holder = el('g', { filter: 'url(#hand)' }, svg);
+    const hand = ([L, tail, wb, wt, tip], lift, hasLume) => {
+      const b = wb / 2, t = wt / 2;
+      const holder = el('g', { filter: `url(#${lift})` }, svg);
       const g = el('g', {}, holder);
-      el('rect', { x: -wid / 2, y: -len, width: wid, height: len + tail, rx: H.round ? wid / 2 : wid * 0.14, class: cls }, g);
-      for (const [r, y] of extras) el('circle', { cx: 0, cy: y, r, class: cls }, g);
+      if (tip === 'round') {
+        const id = 'clip' + Math.random().toString(36).slice(2);
+        const cp = el('clipPath', { id }, defs);
+        el('rect', { x: -b, y: -L, width: 2 * b, height: L + b, rx: b }, cp);
+        el('rect', { x: -b, y: -L, width: 2 * b, height: L + b, rx: b, class: 'hand' }, g);
+        el('rect', { x: -b, y: -L, width: b, height: L + b, class: 'hand-light', 'clip-path': `url(#${id})` }, g);
+      } else {
+        const neck = tip === 'point' ? -(L - t * 3) : -L;
+                el('polygon', { points: pts([[0, tail], [-b, tail], [-t, neck], [0, -L]]), class: 'hand-light' }, g);
+        el('polygon', { points: pts([[0, tail], [b, tail], [t, neck], [0, -L]]), class: 'hand' }, g);
+      }
+      if (hasLume) {
+        const ya = 0.24 * L;
+        const yb = tip === 'point' ? L - wt * 1.9 : L - wt * 0.35;
+        const half = (y) => (b + (t - b) * (y + tail) / (L + tail)) * 0.52;
+        let p;
+        if (tip === 'round') {
+          const lw = wb * 0.5;
+          p = el('rect', { x: -lw / 2, y: -(yb - lw * 0.3), width: lw, height: yb - ya - lw * 0.3, rx: lw / 2 }, g);
+        } else {
+          const list = [[-half(ya), -ya], [half(ya), -ya], [half(yb), -yb]];
+          if (tip === 'point') list.push([0, -(yb + half(yb) * 1.6)]);
+          list.push([-half(yb), -yb]);
+          p = el('polygon', { points: pts(list) }, g);
+        }
+        p.setAttribute('class', 'lume' + (night ? '' : ' lume-day'));
+        if (night) p.setAttribute('filter', 'url(#glow)');
+      }
       return g;
     };
-    arms.hour = hand(H.hourL, H.hourW, H.tail, 'ink');
-    arms.min = hand(H.minL, H.minW, H.tail, 'ink');
-    el('circle', { r: H.cap / 2, class: 'ink' }, svg);
-    const extras = [[H.secCap / 2, 0]];
-    if (state.dial === 'index') extras.push([3.1, 17]);
-    if (state.dial === 'quiet') extras.push([2.5, -68]);
-    arms.sec = hand(H.secL, H.secW, H.secTail, 'accent', extras);
-    el('circle', { r: 0.8, class: 'pin' }, svg);
+    arms.hour = hand(H.hour, 'lift1', night || state.dial === 'index');
+    arms.min = hand(H.minute, 'lift2', night || state.dial === 'index');
+    const cap = el('g', { filter: 'url(#lift2)' }, svg);
+    el('circle', { r: H.cap / 2, fill: 'url(#dome)' }, cap);
+
+    const holder = el('g', { filter: 'url(#lift3)' }, svg);
+    arms.sec = el('g', {}, holder);
+    const [sl, st, sw] = H.sec;
+    el('rect', { x: -sw / 2, y: -sl, width: sw, height: sl + st, class: 'accent' }, arms.sec);
+    el('rect', { x: -sw / 2, y: -sl, width: sw * 0.4, height: sl - 2, class: 'needle-light' }, arms.sec);
+    el('circle', { cx: 0, cy: H.counter[1], r: H.counter[0] / 2, class: 'accent' }, arms.sec);
+    if (night) el('circle', { cx: 0, cy: state.dial === 'quiet' ? -68 : -70, r: 1.2, class: 'lume', filter: 'url(#glow)' }, arms.sec);
+    el('circle', { r: H.secCap / 2, fill: 'url(#dome-accent)' }, svg);
+    el('circle', { r: 0.8, fill: 'url(#dome-pin)' }, svg);
   }
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');

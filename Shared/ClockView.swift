@@ -1,9 +1,10 @@
 import AppKit
 import QuartzCore
 
-/// The Nguva clock. Every part of the dial is its own small layer, so the clock stays sharp at any size
-/// and the GPU does the work: the hands turn with long-running Core Animation spins, which costs
-/// next to nothing in CPU. A one-second timer only re-checks the time and moves the ticking seconds hand.
+/// The Nguva clock. The whole view is the dial: one surface, lit softly from the top left, with raised
+/// markers and bevelled hands that cast real shadows. Every part is its own small layer, so it stays sharp
+/// at any size and the GPU does the work: the hands turn with long-running Core Animation spins.
+/// A one-second timer only re-checks the time and moves the ticking seconds hand.
 final class ClockView: NSView {
     var config: NguvaConfig { didSet { if config != oldValue { rebuild() } } }
     /// A fixed moment for stills (icon, screenshots). Nil means live.
@@ -13,7 +14,6 @@ final class ClockView: NSView {
     /// Drift is kept on everywhere so the preview shows what the saver does.
     var allowsDrift = true
 
-    private let field = CALayer()
     private let face = CALayer()
     private let dimmer = CALayer()
     private var hourArms: [CALayer] = []
@@ -25,6 +25,12 @@ final class ClockView: NSView {
     private var secAngle: CGFloat = 0
     private var lastDay = -1
     private var syncedAt: (media: CFTimeInterval, wall: Date) = (0, .distantPast)
+
+    // Set on each rebuild.
+    private var R: CGFloat = 100
+    private var C: CGPoint = .zero
+    private var scale: CGFloat = 2
+    private var colors = Palette.linen.colors
 
     init(frame: NSRect, config: NguvaConfig, frozen: Date? = nil) {
         self.config = config
@@ -43,8 +49,8 @@ final class ClockView: NSView {
 
     override func layout() {
         super.layout()
-        let scale = window?.backingScaleFactor ?? 2
-        if built?.size != bounds.size || built?.scale != scale || built?.config != config { rebuild() }
+        let s = window?.backingScaleFactor ?? 2
+        if built?.size != bounds.size || built?.scale != s || built?.config != config { rebuild() }
     }
 
     override func viewDidChangeBackingProperties() {
@@ -61,27 +67,40 @@ final class ClockView: NSView {
 
     // MARK: - Geometry
 
-    private var radius: CGFloat { min(bounds.width, bounds.height) * 0.43 }
+    /// Point at a clock angle (radians, clockwise from 12) and a distance from the centre, in face coordinates.
+    private func polar(_ r: CGFloat, _ angle: CGFloat) -> CGPoint {
+        CGPoint(x: C.x + r * sin(angle), y: C.y + r * cos(angle))
+    }
 
-    /// Point on the dial at a clock angle (radians, clockwise from 12), in face coordinates.
-    private func polar(_ r: CGFloat, _ angle: CGFloat, _ R: CGFloat) -> CGPoint {
-        CGPoint(x: R + r * sin(angle), y: R + r * cos(angle))
+    private enum Tip { case flat, point, round }
+
+    private struct HandSpec {
+        var len, tail, wBase, wTip: CGFloat
+        var tip: Tip
+        var lume: Bool
     }
 
     private struct Hands {
-        var hourL, hourW, minL, minW, tail, secL, secW, secTail: CGFloat
-        var round: Bool
+        var hour, minute: HandSpec
+        var secLen, secTail, secW: CGFloat
         var cap, secCap: CGFloat
     }
 
     private var hands: Hands {
+        let night = colors.dark
         switch config.style {
-        case .numerals: Hands(hourL: 0.5, hourW: 0.046, minL: 0.88, minW: 0.03, tail: 0.07,
-                              secL: 0.86, secW: 0.009, secTail: 0.2, round: false, cap: 0.072, secCap: 0.042)
-        case .index:    Hands(hourL: 0.56, hourW: 0.062, minL: 0.88, minW: 0.044, tail: 0.09,
-                              secL: 0.88, secW: 0.0105, secTail: 0.24, round: false, cap: 0.088, secCap: 0.05)
-        case .quiet:    Hands(hourL: 0.5, hourW: 0.032, minL: 0.82, minW: 0.021, tail: 0,
-                              secL: 0.84, secW: 0.0065, secTail: 0.14, round: true, cap: 0.05, secCap: 0.03)
+        case .numerals:
+            return Hands(hour: HandSpec(len: 0.5, tail: 0.1, wBase: 0.05, wTip: 0.036, tip: .point, lume: night),
+                         minute: HandSpec(len: 0.86, tail: 0.12, wBase: 0.036, wTip: 0.022, tip: .point, lume: night),
+                         secLen: 0.9, secTail: 0.22, secW: 0.008, cap: 0.078, secCap: 0.04)
+        case .index:
+            return Hands(hour: HandSpec(len: 0.56, tail: 0.1, wBase: 0.066, wTip: 0.06, tip: .flat, lume: true),
+                         minute: HandSpec(len: 0.88, tail: 0.12, wBase: 0.048, wTip: 0.042, tip: .flat, lume: true),
+                         secLen: 0.9, secTail: 0.24, secW: 0.01, cap: 0.092, secCap: 0.05)
+        case .quiet:
+            return Hands(hour: HandSpec(len: 0.5, tail: 0, wBase: 0.032, wTip: 0.032, tip: .round, lume: night),
+                         minute: HandSpec(len: 0.84, tail: 0, wBase: 0.022, wTip: 0.022, tip: .round, lume: night),
+                         secLen: 0.86, secTail: 0.15, secW: 0.006, cap: 0.054, secCap: 0.03)
         }
     }
 
@@ -89,11 +108,12 @@ final class ClockView: NSView {
 
     func rebuild() {
         guard let root = layer, bounds.width > 4, bounds.height > 4 else { return }
-        let scale = window?.backingScaleFactor ?? 2
-        built = (bounds.size, scale, config)
-        let c = config.palette.colors
-        let R = radius
-        let unit = R
+        scale = window?.backingScaleFactor ?? (frozen != nil ? 1 : 2)
+        built = (bounds.size, window?.backingScaleFactor ?? 2, config)
+        colors = config.palette.colors
+        R = min(bounds.width, bounds.height) * 0.4
+        let side = 2.5 * R
+        C = CGPoint(x: side / 2, y: side / 2)
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -103,30 +123,17 @@ final class ClockView: NSView {
         dimmer.removeAllAnimations()
         hourArms = []; minuteArms = []; secondArms = []
 
-        root.backgroundColor = c.field.cgColor
-        field.frame = bounds
-        field.backgroundColor = c.field.cgColor
-        root.addSublayer(field)
+        root.backgroundColor = colors.surface.cgColor
+        buildSurface(root)
 
-        face.bounds = CGRect(x: 0, y: 0, width: 2 * R, height: 2 * R)
+        face.bounds = CGRect(x: 0, y: 0, width: side, height: side)
         face.position = CGPoint(x: bounds.midX, y: bounds.midY)
         face.transform = CATransform3DIdentity
         root.addSublayer(face)
 
-        // The face, lifted off the wall by a soft shadow.
-        let disc = CALayer()
-        disc.frame = face.bounds
-        disc.cornerRadius = R
-        disc.backgroundColor = c.dial.cgColor
-        disc.shadowPath = CGPath(ellipseIn: face.bounds, transform: nil)
-        disc.shadowColor = NSColor.black.cgColor
-        disc.shadowOpacity = c.dark ? 0.55 : 0.2
-        disc.shadowRadius = 0.07 * unit
-        disc.shadowOffset = CGSize(width: 0, height: -0.03 * unit)
-        face.addSublayer(disc)
-
-        buildMarkers(R: R, c: c, scale: scale)
-        buildHands(R: R, c: c)
+        buildPrinted()
+        buildApplied()
+        buildHands()
 
         dimmer.frame = bounds
         dimmer.backgroundColor = NSColor.black.cgColor
@@ -137,18 +144,65 @@ final class ClockView: NSView {
         startMotion()
     }
 
-    private func tick(_ size: CGSize, at r: CGFloat, angle: CGFloat, color: NSColor, R: CGFloat, round: Bool = false) {
-        let l = CALayer()
-        l.bounds = CGRect(origin: .zero, size: size)
-        l.position = polar(r, angle, R)
-        l.setAffineTransform(CGAffineTransform(rotationAngle: -angle))
-        l.backgroundColor = color.cgColor
-        l.cornerRadius = round ? min(size.width, size.height) / 2 : min(size.width, size.height) * 0.12
-        l.allowsEdgeAntialiasing = true
-        face.addSublayer(l)
+    /// The dial surface: a fine matte grain and soft light from the top left, fading towards the edges.
+    private func buildSurface(_ root: CALayer) {
+        let grain = CALayer()
+        grain.frame = bounds
+        grain.backgroundColor = Self.grain(dark: colors.dark)
+        root.addSublayer(grain)
+
+        let light = CAGradientLayer()
+        light.type = .radial
+        light.frame = bounds
+        light.startPoint = CGPoint(x: 0.3, y: 0.78)
+        light.endPoint = CGPoint(x: 1.3, y: -0.3)
+        light.colors = [NSColor.white.withAlphaComponent(colors.dark ? 0.05 : 0.2).cgColor, NSColor.white.withAlphaComponent(0).cgColor]
+        root.addSublayer(light)
+
+        let shade = CAGradientLayer()
+        shade.type = .radial
+        shade.frame = bounds
+        shade.startPoint = CGPoint(x: 0.5, y: 0.5)
+        shade.endPoint = CGPoint(x: 1.2, y: 1.2)
+        shade.colors = [NSColor.black.withAlphaComponent(0).cgColor, NSColor.black.withAlphaComponent(colors.dark ? 0.3 : 0.07).cgColor]
+        shade.locations = [0.45, 1]
+        root.addSublayer(shade)
     }
 
-    private func text(_ s: String, font: CTFont, color: NSColor, at p: CGPoint, box: CGSize, tracking: CGFloat = 0, scale: CGFloat) {
+    private static var grainCache: [Bool: CGColor] = [:]
+    private static func grain(dark: Bool) -> CGColor {
+        if let g = grainCache[dark] { return g }
+        let n = 160
+        var rng = SystemRandomNumberGenerator()
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        for i in 0..<(n * n) {
+            let v = UInt8.random(in: 0...255, using: &rng)
+            let a = UInt8(Double(dark ? 10 : 9) * Double(UInt8.random(in: 0...255, using: &rng)) / 255)
+            let pre = UInt8(Int(v) * Int(a) / 255)
+            px[i * 4] = pre; px[i * 4 + 1] = pre; px[i * 4 + 2] = pre; px[i * 4 + 3] = a
+        }
+        let ctx = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let image = NSImage(cgImage: ctx.makeImage()!, size: NSSize(width: n, height: n))
+        let c = NSColor(patternImage: image).cgColor
+        grainCache[dark] = c
+        return c
+    }
+
+    // MARK: Printed: ticks, numerals, minute numbers, signature
+
+    private func printedTick(_ w: CGFloat, _ l: CGFloat, at r: CGFloat, angle: CGFloat, color: NSColor) {
+        let t = CALayer()
+        t.bounds = CGRect(x: 0, y: 0, width: w * R, height: l * R)
+        t.position = polar(r * R, angle)
+        t.setAffineTransform(CGAffineTransform(rotationAngle: -angle))
+        t.backgroundColor = color.cgColor
+        t.cornerRadius = w * R * 0.2
+        t.allowsEdgeAntialiasing = true
+        face.addSublayer(t)
+    }
+
+    private func text(_ s: String, font: CTFont, color: NSColor, at p: CGPoint, box: CGSize, tracking: CGFloat = 0) {
         let l = GlyphLayer()
         l.text = s; l.font = font; l.color = color.cgColor; l.tracking = tracking
         l.bounds = CGRect(origin: .zero, size: box)
@@ -158,77 +212,62 @@ final class ClockView: NSView {
         face.addSublayer(l)
     }
 
-    private func buildMarkers(R: CGFloat, c: Palette.Colors, scale: CGFloat) {
-        let tf = config.typeface
-        let minor = c.ink.withAlphaComponent(0.5)
-        var windowCentre: CGFloat = 0.6
-        var brandY: CGFloat = 0.42
-
+    private var windowCentre: CGFloat {
         switch config.style {
-        case .numerals:
-            for i in 0..<60 {
-                let a = CGFloat(i) / 60 * 2 * .pi
-                if i % 5 == 0 {
-                    tick(CGSize(width: 0.016 * R, height: 0.07 * R), at: 0.905 * R, angle: a, color: c.ink, R: R)
-                } else {
-                    tick(CGSize(width: 0.0065 * R, height: 0.034 * R), at: 0.923 * R, angle: a, color: minor, R: R)
-                }
-            }
-            let font = tf.font(.numeral, size: 0.15 * R)
-            for h in 1...12 where !(h == 3 && config.date) {
-                let a = CGFloat(h) / 12 * 2 * .pi
-                text("\(h)", font: font, color: c.ink, at: polar(0.7 * R, a, R),
-                     box: CGSize(width: 0.36 * R, height: 0.26 * R), scale: scale)
-            }
-            windowCentre = 0.7
-            brandY = 0.4
-        case .index:
+        case .numerals: 0.72
+        case .index: 0.56
+        case .quiet: 0.62
+        }
+    }
+
+    private func buildPrinted() {
+        let c = colors
+        let tf = config.typeface
+        let minor = c.ink.withAlphaComponent(0.45)
+
+        if config.style != .quiet {
             for i in 0..<60 where i % 5 != 0 {
-                let a = CGFloat(i) / 60 * 2 * .pi
-                tick(CGSize(width: 0.0065 * R, height: 0.032 * R), at: 0.925 * R, angle: a, color: minor, R: R)
+                printedTick(0.006, 0.036, at: 0.925, angle: CGFloat(i) / 60 * 2 * .pi, color: minor)
             }
-            for h in 0..<12 {
-                let a = CGFloat(h) / 12 * 2 * .pi
-                if h == 0 {
-                    for dx in [-0.034, 0.034] as [CGFloat] {
-                        let l = CALayer()
-                        l.bounds = CGRect(x: 0, y: 0, width: 0.036 * R, height: 0.2 * R)
-                        l.position = CGPoint(x: R + dx * R, y: R + 0.83 * R)
-                        l.backgroundColor = c.ink.cgColor
-                        l.cornerRadius = 0.004 * R
-                        face.addSublayer(l)
-                    }
-                } else {
-                    tick(CGSize(width: 0.046 * R, height: 0.2 * R), at: 0.83 * R, angle: a, color: c.ink, R: R)
-                }
+        } else {
+            for i in 0..<60 where i % 5 != 0 {
+                let d = CALayer()
+                let s = 0.009 * R
+                d.bounds = CGRect(x: 0, y: 0, width: s, height: s)
+                d.cornerRadius = s / 2
+                d.position = polar(0.93 * R, CGFloat(i) / 60 * 2 * .pi)
+                d.backgroundColor = minor.cgColor
+                face.addSublayer(d)
             }
-            windowCentre = 0.56
-            brandY = 0.5
-        case .quiet:
-            for h in 0..<12 {
-                let a = CGFloat(h) / 12 * 2 * .pi
-                if h % 3 == 0 {
-                    tick(CGSize(width: 0.026 * R, height: 0.13 * R), at: 0.84 * R, angle: a, color: c.ink, R: R, round: true)
-                } else {
-                    tick(CGSize(width: 0.034 * R, height: 0.034 * R), at: 0.86 * R, angle: a, color: c.ink, R: R, round: true)
-                }
-            }
-            windowCentre = 0.6
-            brandY = 0.5
         }
 
-        // Signature under 12.
-        let brandFont = tf.font(.brand, size: 0.042 * R)
-        text("NGUVA", font: brandFont, color: c.ink.withAlphaComponent(0.82), at: CGPoint(x: R, y: R + brandY * R),
-             box: CGSize(width: 0.6 * R, height: 0.1 * R), tracking: 0.042 * R * 0.36, scale: scale)
+        if config.style == .numerals {
+            let font = tf.font(.numeral, size: 0.145 * R)
+            for h in 1...12 where !(h == 3 && config.date) {
+                text("\(h)", font: font, color: c.ink, at: polar(0.72 * R, CGFloat(h) / 12 * 2 * .pi),
+                     box: CGSize(width: 0.34 * R, height: 0.25 * R))
+            }
+        }
 
-        // Date cut-out at 3.
+        if config.minutes {
+            let font = tf.font(.numeral, size: 0.05 * R)
+            let r: CGFloat = 1.055
+            for m in stride(from: 5, through: 60, by: 5) {
+                text("\(m)", font: font, color: c.ink.withAlphaComponent(c.dark ? 0.85 : 0.7),
+                     at: polar(r * R, CGFloat(m) / 60 * 2 * .pi), box: CGSize(width: 0.14 * R, height: 0.1 * R))
+            }
+        }
+
+        let brandY: CGFloat = config.style == .numerals ? 0.4 : 0.48
+        text("NGUVA", font: tf.font(.brand, size: 0.038 * R), color: c.ink.withAlphaComponent(0.8),
+             at: CGPoint(x: C.x, y: C.y + brandY * R), box: CGSize(width: 0.6 * R, height: 0.1 * R), tracking: 0.038 * R * 0.36)
+
         if config.date {
             let w = DateWindowLayer()
-            w.bounds = CGRect(x: 0, y: 0, width: 0.2 * R, height: 0.14 * R)
-            w.position = CGPoint(x: R + windowCentre * R, y: R)
+            w.bounds = CGRect(x: 0, y: 0, width: 0.19 * R, height: 0.135 * R)
+            w.position = CGPoint(x: C.x + windowCentre * R, y: C.y)
             w.contentsScale = scale
-            w.font = tf.font(.date, size: 0.092 * R)
+            w.font = tf.font(.date, size: 0.088 * R)
             w.colors = c
             w.day = Calendar.current.component(.day, from: frozen ?? Date())
             w.setNeedsDisplay()
@@ -239,84 +278,269 @@ final class ClockView: NSView {
         }
     }
 
-    /// One hand: the part that turns, plus a blurred twin a little lower that stands in for its shadow.
-    private func arm(_ rects: [(CGRect, CGFloat, NSColor)], lift: CGFloat, R: CGFloat, c: Palette.Colors) -> [CALayer] {
-        let box = CGRect(x: 0, y: 0, width: 2 * R, height: 2 * R)
-        let shadow = CALayer()
-        shadow.bounds = box
-        shadow.position = CGPoint(x: R + lift * 0.35, y: R - lift)
-        let path = CGMutablePath()
-        for (r, corner, _) in rects {
-            path.addRoundedRect(in: r.offsetBy(dx: R, dy: R), cornerWidth: corner, cornerHeight: corner)
-        }
-        shadow.shadowPath = path
-        shadow.shadowColor = NSColor.black.cgColor
-        shadow.shadowOpacity = c.dark ? 0.5 : 0.26
-        shadow.shadowRadius = 0.012 * R + lift * 0.4
-        shadow.shadowOffset = .zero
-        face.addSublayer(shadow)
+    // MARK: Applied: raised hour markers with a lit top edge and a cast shadow
 
-        let hand = CALayer()
-        hand.bounds = box
-        hand.position = CGPoint(x: R, y: R)
-        for (r, corner, color) in rects {
-            let p = CALayer()
-            p.frame = r.offsetBy(dx: R, dy: R)
-            p.backgroundColor = color.cgColor
-            p.cornerRadius = corner
-            p.allowsEdgeAntialiasing = true
-            hand.addSublayer(p)
+    private func buildApplied() {
+        let c = colors
+        struct Marker { var size: CGSize; var at: CGPoint; var angle: CGFloat; var round: Bool }
+        var markers: [Marker] = []
+        func add(_ w: CGFloat, _ l: CGFloat, r: CGFloat, angle: CGFloat, round: Bool = false) {
+            markers.append(Marker(size: CGSize(width: w * R, height: l * R), at: polar(r * R, angle), angle: angle, round: round))
         }
-        face.addSublayer(hand)
-        return [shadow, hand]
+
+        switch config.style {
+        case .numerals:
+            for h in 0..<12 { add(0.02, 0.075, r: 0.9, angle: CGFloat(h) / 12 * 2 * .pi) }
+        case .index:
+            for h in 1..<12 { add(0.05, 0.2, r: 0.82, angle: CGFloat(h) / 12 * 2 * .pi) }
+            for dx in [-0.036, 0.036] as [CGFloat] {
+                markers.append(Marker(size: CGSize(width: 0.038 * R, height: 0.2 * R),
+                                      at: CGPoint(x: C.x + dx * R, y: C.y + 0.82 * R), angle: 0, round: false))
+            }
+        case .quiet:
+            for h in 0..<12 {
+                let a = CGFloat(h) / 12 * 2 * .pi
+                if h % 3 == 0 { add(0.03, 0.13, r: 0.84, angle: a, round: true) } else { add(0.04, 0.04, r: 0.86, angle: a, round: true) }
+            }
+        }
+
+        // One shadow for all of them, cast down and to the right.
+        let shadowPath = CGMutablePath()
+        for m in markers {
+            let corner = m.round ? min(m.size.width, m.size.height) / 2 : min(m.size.width, m.size.height) * 0.12
+            var t = CGAffineTransform(translationX: m.at.x, y: m.at.y).rotated(by: -m.angle)
+            shadowPath.addPath(CGPath(roundedRect: CGRect(x: -m.size.width / 2, y: -m.size.height / 2, width: m.size.width, height: m.size.height),
+                                      cornerWidth: corner, cornerHeight: corner, transform: &t))
+        }
+        let sh = CALayer()
+        sh.frame = face.bounds
+        sh.shadowPath = shadowPath
+        sh.shadowColor = c.shadow.cgColor
+        sh.shadowOpacity = c.dark ? 0.9 : 0.55
+        sh.shadowRadius = 0.007 * R
+        sh.shadowOffset = CGSize(width: 0.003 * R, height: -0.008 * R)
+        face.addSublayer(sh)
+
+        let lit = NSColor.white.withAlphaComponent(c.dark ? 0.32 : 0.6)
+        for m in markers {
+            let corner = m.round ? min(m.size.width, m.size.height) / 2 : min(m.size.width, m.size.height) * 0.12
+            // A sliver of light along the upper-left edge.
+            let edge = CALayer()
+            edge.bounds = CGRect(origin: .zero, size: m.size)
+            edge.position = CGPoint(x: m.at.x - 0.0022 * R, y: m.at.y + 0.003 * R)
+            edge.setAffineTransform(CGAffineTransform(rotationAngle: -m.angle))
+            edge.cornerRadius = corner
+            edge.backgroundColor = lit.cgColor
+            face.addSublayer(edge)
+
+            let body = CALayer()
+            body.bounds = CGRect(origin: .zero, size: m.size)
+            body.position = m.at
+            body.setAffineTransform(CGAffineTransform(rotationAngle: -m.angle))
+            body.cornerRadius = corner
+            body.allowsEdgeAntialiasing = true
+            body.backgroundColor = (c.dark ? c.hand : c.ink).cgColor
+            face.addSublayer(body)
+
+            if c.dark || config.style == .index {
+                // Luminous fill; it glows on the dark dial.
+                let inset = m.round ? min(m.size.width, m.size.height) * 0.2 : m.size.width * 0.24
+                let lume = CALayer()
+                lume.frame = body.bounds.insetBy(dx: inset, dy: m.round ? inset : m.size.height * 0.08)
+                lume.cornerRadius = m.round ? lume.frame.width / 2 : corner * 0.5
+                lume.backgroundColor = c.lume.cgColor
+                if c.dark { glow(lume) }
+                body.addSublayer(lume)
+            }
+        }
     }
 
-    private func buildHands(R: CGFloat, c: Palette.Colors) {
+    private func glow(_ l: CALayer) {
+        l.shadowColor = colors.glow.cgColor
+        l.shadowOpacity = 0.85
+        l.shadowRadius = 0.022 * R
+        l.shadowOffset = .zero
+        l.shadowPath = CGPath(roundedRect: l.bounds, cornerWidth: l.cornerRadius, cornerHeight: l.cornerRadius, transform: nil)
+    }
+
+    // MARK: Hands
+
+    private func outline(_ h: HandSpec) -> CGPath {
+        let y0 = -h.tail * R, y1 = h.len * R, b = h.wBase * R / 2, t = h.wTip * R / 2
+        let p = CGMutablePath()
+        switch h.tip {
+        case .flat:
+            p.addLines(between: [CGPoint(x: -b, y: y0), CGPoint(x: b, y: y0), CGPoint(x: t, y: y1), CGPoint(x: -t, y: y1)])
+        case .point:
+            p.addLines(between: [CGPoint(x: -b, y: y0), CGPoint(x: b, y: y0), CGPoint(x: t, y: y1 - t * 3),
+                                 CGPoint(x: 0, y: y1), CGPoint(x: -t, y: y1 - t * 3)])
+        case .round:
+            return CGPath(roundedRect: CGRect(x: -b, y: y0 - b, width: 2 * b, height: y1 - y0 + b), cornerWidth: b, cornerHeight: b, transform: nil)
+        }
+        p.closeSubpath()
+        return p
+    }
+
+    /// The luminous channel inside a hand.
+    private func lumePath(_ h: HandSpec) -> CGPath {
+        let L = h.len * R
+        let ya = 0.24 * L
+        let yb = h.tip == .point ? L - h.wTip * R * 1.9 : L - h.wTip * R * 0.35
+        func half(_ y: CGFloat) -> CGFloat {
+            let b = h.wBase * R / 2, t = h.wTip * R / 2, y0 = -h.tail * R
+            return (b + (t - b) * (y - y0) / (L - y0)) * 0.52
+        }
+        if h.tip == .round {
+            let w = h.wBase * R * 0.5
+            return CGPath(roundedRect: CGRect(x: -w / 2, y: ya, width: w, height: yb - ya - w * 0.3), cornerWidth: w / 2, cornerHeight: w / 2, transform: nil)
+        }
+        let p = CGMutablePath()
+        p.addLines(between: [CGPoint(x: -half(ya), y: ya), CGPoint(x: half(ya), y: ya), CGPoint(x: half(yb), y: yb), CGPoint(x: -half(yb), y: yb)])
+        if h.tip == .point { p.addLine(to: CGPoint(x: 0, y: yb + half(yb) * 1.6)); p.addLine(to: CGPoint(x: -half(yb), y: yb)) }
+        p.closeSubpath()
+        return p
+    }
+
+    private func shape(_ path: CGPath, _ fill: NSColor) -> CAShapeLayer {
+        let bb = path.boundingBoxOfPath.insetBy(dx: -1, dy: -1)
+        let l = CAShapeLayer()
+        l.frame = bb
+        var t = CGAffineTransform(translationX: -bb.minX, y: -bb.minY)
+        l.path = path.copy(using: &t)
+        l.fillColor = fill.cgColor
+        l.contentsScale = scale
+        l.allowsEdgeAntialiasing = true
+        return l
+    }
+
+    /// A pivot with no size of its own: its sublayers are laid out around (0, 0), the centre of the clock.
+    private func pivot(at p: CGPoint) -> CALayer {
+        let l = CALayer()
+        l.bounds = .zero
+        l.position = p
+        return l
+    }
+
+    /// A blurred copy of a hand, lower down: its shadow on the dial. Turns with the hand.
+    private func shadowArm(_ path: CGPath, lift: CGFloat) -> CALayer {
+        let arm = pivot(at: CGPoint(x: C.x + lift * 0.4, y: C.y - lift))
+        let bb = path.boundingBoxOfPath
+        let s = CALayer()
+        s.frame = bb
+        var t = CGAffineTransform(translationX: -bb.minX, y: -bb.minY)
+        s.shadowPath = path.copy(using: &t)
+        s.shadowColor = colors.shadow.cgColor
+        s.shadowOpacity = colors.dark ? 0.95 : 0.5
+        s.shadowRadius = 0.006 * R + lift * 0.45
+        s.shadowOffset = .zero
+        arm.addSublayer(s)
+        face.addSublayer(arm)
+        return arm
+    }
+
+    /// Hour or minute hand: two facets meeting at a ridge, and a luminous channel when it has one.
+    private func hand(_ h: HandSpec, lift: CGFloat) -> [CALayer] {
+        let c = colors
+        let path = outline(h)
+        let shadow = shadowArm(path, lift: lift)
+        let arm = pivot(at: C)
+        let left = path.intersection(CGPath(rect: CGRect(x: -10 * R, y: -10 * R, width: 10 * R, height: 20 * R), transform: nil))
+        let right = path.intersection(CGPath(rect: CGRect(x: 0, y: -10 * R, width: 10 * R, height: 20 * R), transform: nil))
+        arm.addSublayer(shape(left, c.handLight))
+        arm.addSublayer(shape(right, c.hand))
+        if h.lume {
+            let l = shape(lumePath(h), c.lume)
+            if c.dark {
+                l.shadowColor = c.glow.cgColor
+                l.shadowOpacity = 0.9
+                l.shadowRadius = 0.024 * R
+                l.shadowOffset = .zero
+                l.shadowPath = l.path
+            } else {
+                l.strokeColor = c.hand.withAlphaComponent(0.35).cgColor
+                l.lineWidth = max(0.5, 0.0015 * R)
+            }
+            arm.addSublayer(l)
+        }
+        face.addSublayer(arm)
+        return [shadow, arm]
+    }
+
+    private func disc(_ d: CGFloat, at p: CGPoint, colors cs: [NSColor]) -> CALayer {
+        let g = CAGradientLayer()
+        g.type = .radial
+        g.bounds = CGRect(x: 0, y: 0, width: d, height: d)
+        g.position = p
+        g.cornerRadius = d / 2
+        g.masksToBounds = true
+        g.startPoint = CGPoint(x: 0.36, y: 0.66)
+        g.endPoint = CGPoint(x: 1.05, y: -0.05)
+        g.colors = cs.map(\.cgColor)
+        return g
+    }
+
+    private func buildHands() {
+        let c = colors
         let h = hands
-        func bar(_ w: CGFloat, _ len: CGFloat, _ tail: CGFloat, _ color: NSColor) -> (CGRect, CGFloat, NSColor) {
-            let rect = CGRect(x: -w * R / 2, y: -tail * R, width: w * R, height: (len + tail) * R)
-            return (rect, h.round ? w * R / 2 : w * R * 0.14, color)
-        }
-        func disc(_ d: CGFloat, at y: CGFloat = 0, _ color: NSColor) -> (CGRect, CGFloat, NSColor) {
-            (CGRect(x: -d * R / 2, y: y * R - d * R / 2, width: d * R, height: d * R), d * R / 2, color)
-        }
+        hourArms = hand(h.hour, lift: 0.012 * R)
+        minuteArms = hand(h.minute, lift: 0.02 * R)
 
-        hourArms = arm([bar(h.hourW, h.hourL, h.tail, c.ink)], lift: 0.012 * R, R: R, c: c)
-        minuteArms = arm([bar(h.minW, h.minL, h.tail, c.ink)], lift: 0.018 * R, R: R, c: c)
-
-        // Hub that holds hour and minute hands.
-        let hub = CALayer()
-        hub.bounds = CGRect(x: 0, y: 0, width: h.cap * R, height: h.cap * R)
-        hub.position = CGPoint(x: R, y: R)
-        hub.cornerRadius = h.cap * R / 2
-        hub.backgroundColor = c.ink.cgColor
-        face.addSublayer(hub)
+        // The domed cap that holds the hour and minute hands.
+        let capD = h.cap * R
+        let capShadow = CALayer()
+        capShadow.frame = CGRect(x: C.x - capD / 2 + 0.008 * R, y: C.y - capD / 2 - 0.02 * R, width: capD, height: capD)
+        capShadow.shadowPath = CGPath(ellipseIn: capShadow.bounds, transform: nil)
+        capShadow.shadowColor = c.shadow.cgColor
+        capShadow.shadowOpacity = c.dark ? 0.95 : 0.5
+        capShadow.shadowRadius = 0.016 * R
+        face.addSublayer(capShadow)
+        face.addSublayer(disc(capD, at: C, colors: [c.handLight, c.hand, c.hand.blended(withFraction: 0.3, of: .black) ?? c.hand]))
 
         if config.seconds != .off {
-            var parts = [bar(h.secW, h.secL, h.secTail, c.accent), disc(h.secCap, c.accent)]
+            let w = h.secW * R
+            let needle = CGMutablePath()
+            needle.addRect(CGRect(x: -w / 2, y: -h.secTail * R, width: w, height: (h.secLen + h.secTail) * R))
+            var extras: [(CGFloat, CGFloat)] = []   // (diameter, y), in R
             switch config.style {
-            case .index: parts.append(disc(0.062, at: -0.17, c.accent))
-            case .quiet: parts.append(disc(0.05, at: 0.68, c.accent))
-            case .numerals: break
+            case .index: extras.append((0.066, -0.17))
+            case .quiet: extras.append((0.052, 0.68))
+            case .numerals: extras.append((0.034, -0.16))
             }
-            secondArms = arm(parts, lift: 0.026 * R, R: R, c: c)
+            for (d, y) in extras { needle.addEllipse(in: CGRect(x: -d * R / 2, y: y * R - d * R / 2, width: d * R, height: d * R)) }
+            let shadow = shadowArm(needle, lift: 0.03 * R)
+            let arm = pivot(at: C)
+            let body = shape(needle, c.accent)
+            arm.addSublayer(body)
+            // A lit edge down one side of the needle.
+            let edge = CALayer()
+            edge.frame = CGRect(x: -w / 2, y: 0.02 * R, width: w * 0.4, height: (h.secLen - 0.02) * R)
+            edge.backgroundColor = NSColor.white.withAlphaComponent(0.35).cgColor
+            arm.addSublayer(edge)
+            if c.dark {
+                let d = (config.style == .quiet ? 0.026 : 0.024) * R
+                let y = (config.style == .quiet ? 0.68 : 0.7) * R
+                let dot = CALayer()
+                dot.frame = CGRect(x: -d / 2, y: y - d / 2, width: d, height: d)
+                dot.cornerRadius = d / 2
+                dot.backgroundColor = c.lume.cgColor
+                glow(dot)
+                arm.addSublayer(dot)
+            }
+            face.addSublayer(arm)
+            secondArms = [shadow, arm]
+            let accentDark = c.accent.blended(withFraction: 0.3, of: .black) ?? c.accent
+            let accentLight = c.accent.blended(withFraction: 0.35, of: .white) ?? c.accent
+            face.addSublayer(disc(h.secCap * R, at: C, colors: [accentLight, c.accent, accentDark]))
         }
 
-        let pin = CALayer()
-        let p = 0.016 * R
-        pin.bounds = CGRect(x: 0, y: 0, width: p, height: p)
-        pin.position = CGPoint(x: R, y: R)
-        pin.cornerRadius = p / 2
-        pin.backgroundColor = c.dial.cgColor
-        face.addSublayer(pin)
+        let pinD = 0.016 * R
+        face.addSublayer(disc(pinD, at: C, colors: [NSColor(white: 0.95, alpha: 1), NSColor(white: 0.7, alpha: 1), NSColor(white: 0.45, alpha: 1)]))
     }
 
     // MARK: - Motion
 
     private static func secondsOfDay(_ d: Date) -> Double {
-        let cal = Calendar.current
-        let start = cal.startOfDay(for: d)
-        return d.timeIntervalSince(start)
+        d.timeIntervalSince(Calendar.current.startOfDay(for: d))
     }
 
     private func rotate(_ layers: [CALayer], to angle: CGFloat) {
@@ -392,7 +616,7 @@ final class ClockView: NSView {
     private func startDrift() {
         let m = min(bounds.width, bounds.height)
         let strong = config.burnGuard == .strong
-        let amp = m * (strong ? 0.04 : 0.02)
+        let amp = m * (strong ? 0.035 : 0.02)
         let c = CGPoint(x: bounds.midX, y: bounds.midY)
         let path = CGMutablePath()
         let steps = 360
@@ -428,8 +652,7 @@ final class ClockView: NSView {
 
     /// Fires on each whole second.
     private func scheduleTick() {
-        let now = Date()
-        let delay = 1 - now.timeIntervalSince1970.truncatingRemainder(dividingBy: 1)
+        let delay = 1 - Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 1)
         let t = DispatchSource.makeTimerSource(queue: .main)
         t.schedule(deadline: .now() + delay + 0.002, leeway: .milliseconds(2))
         t.setEventHandler { [weak self] in self?.onSecond() }
@@ -440,9 +663,7 @@ final class ClockView: NSView {
     private func onSecond() {
         let now = Date()
         // Sleep or a clock change knocks the spins out of step with the wall clock: start them again.
-        let mediaElapsed = CACurrentMediaTime() - syncedAt.media
-        let wallElapsed = now.timeIntervalSince(syncedAt.wall)
-        if abs(mediaElapsed - wallElapsed) > 0.25 { syncHands() }
+        if abs((CACurrentMediaTime() - syncedAt.media) - now.timeIntervalSince(syncedAt.wall)) > 0.25 { syncHands() }
 
         let day = Calendar.current.component(.day, from: now)
         if day != lastDay, let w = dateWindow {
@@ -474,7 +695,6 @@ final class ClockView: NSView {
         }
         scheduleTick()
     }
-
 }
 
 /// A few characters, drawn once and centred on their ink.
@@ -521,7 +741,7 @@ final class DateWindowLayer: CALayer {
         let outerR = h * 0.1
 
         // The cut: a slightly darker recess.
-        let recess = c.dial.blended(withFraction: c.dark ? 0.55 : 0.28, of: .black) ?? c.dial
+        let recess = c.surface.blended(withFraction: c.dark ? 0.45 : 0.2, of: .black) ?? c.surface
         ctx.addPath(CGPath(roundedRect: b, cornerWidth: outerR, cornerHeight: outerR, transform: nil))
         ctx.setFillColor(recess.cgColor)
         ctx.fillPath()

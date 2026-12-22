@@ -11,40 +11,52 @@ extension NSColor {
 }
 
 enum Palette: String, CaseIterable, Codable {
-    case chalk, ink, cobalt, moss, ochre
+    case linen, sage, mist, clay, night
 
     var title: String {
         switch self {
-        case .chalk: "Chalk"
-        case .ink: "Ink"
-        case .cobalt: "Cobalt"
-        case .moss: "Moss"
-        case .ochre: "Ochre"
+        case .linen: "Linen"
+        case .sage: "Sage"
+        case .mist: "Mist"
+        case .clay: "Clay"
+        case .night: "Night"
         }
     }
 
     struct Colors {
-        let field: NSColor      // the wall behind the clock
-        let dial: NSColor       // the face
-        let ink: NSColor        // hands, markers, numerals
+        let surface: NSColor    // the dial, which is the whole screen
+        let ink: NSColor        // printed numerals, ticks, raised markers
+        let hand: NSColor       // hand body (shaded side)
+        let handLight: NSColor  // hand body (lit side)
+        let lume: NSColor       // luminous inserts
         let accent: NSColor     // seconds hand
-        let wheel: NSColor      // date disc, seen through the window
-        let wheelInk: NSColor   // the date numeral
-        let dark: Bool
+        let wheel: NSColor      // date disc
+        let wheelInk: NSColor   // date numeral
+        let dark: Bool          // dark dial: lume glows
+
+        var shadow: NSColor { surface.blended(withFraction: dark ? 0.85 : 0.62, of: .black) ?? .black }
+        var glow: NSColor { NSColor(srgbRed: 0.55, green: 0.98, blue: 0.72, alpha: 1) }
+    }
+
+    private static func light(_ surface: UInt32, _ ink: UInt32, _ accent: UInt32, _ wheel: UInt32) -> Colors {
+        let i = NSColor(hex: ink)
+        let s = NSColor(hex: surface)
+        return Colors(surface: s, ink: i, hand: i,
+                      handLight: i.blended(withFraction: 0.3, of: .white) ?? i,
+                      lume: s.blended(withFraction: 0.32, of: .white) ?? s, accent: NSColor(hex: accent),
+                      wheel: NSColor(hex: wheel), wheelInk: i, dark: false)
     }
 
     var colors: Colors {
         switch self {
-        case .chalk:  Colors(field: NSColor(hex: 0xD9D5CB), dial: NSColor(hex: 0xF0EDE6), ink: NSColor(hex: 0x1A1A1A),
-                             accent: NSColor(hex: 0xE0442A), wheel: NSColor(hex: 0xFBFAF7), wheelInk: NSColor(hex: 0x1A1A1A), dark: false)
-        case .ink:    Colors(field: NSColor(hex: 0x0C0C0D), dial: NSColor(hex: 0x17171A), ink: NSColor(hex: 0xECE8DF),
-                             accent: NSColor(hex: 0xFF8A3D), wheel: NSColor(hex: 0x0E0E10), wheelInk: NSColor(hex: 0xECE8DF), dark: true)
-        case .cobalt: Colors(field: NSColor(hex: 0x1B3A90), dial: NSColor(hex: 0x2347AA), ink: NSColor(hex: 0xF4F1EA),
-                             accent: NSColor(hex: 0xFFC93C), wheel: NSColor(hex: 0xF4F1EA), wheelInk: NSColor(hex: 0x1B3A90), dark: true)
-        case .moss:   Colors(field: NSColor(hex: 0x1D2B25), dial: NSColor(hex: 0x273A32), ink: NSColor(hex: 0xEAE3D1),
-                             accent: NSColor(hex: 0xE59A68), wheel: NSColor(hex: 0xEAE3D1), wheelInk: NSColor(hex: 0x1D2B25), dark: true)
-        case .ochre:  Colors(field: NSColor(hex: 0xCB962F), dial: NSColor(hex: 0xDEAA40), ink: NSColor(hex: 0x19160F),
-                             accent: NSColor(hex: 0x2146B0), wheel: NSColor(hex: 0xF8F0DE), wheelInk: NSColor(hex: 0x19160F), dark: false)
+        case .linen: Self.light(0xEAE5DC, 0x48443E, 0xCF6F55, 0xF7F3EC)
+        case .sage:  Self.light(0xC9D1C2, 0x3D4840, 0xD88E4C, 0xEEF1E9)
+        case .mist:  Self.light(0xC9D2DA, 0x35414C, 0xDC7A5E, 0xEFF3F6)
+        case .clay:  Self.light(0xE4D1C4, 0x553F37, 0x4E8580, 0xF6EDE6)
+        case .night: Colors(surface: NSColor(hex: 0x181B1F), ink: NSColor(hex: 0x86837C),
+                            hand: NSColor(hex: 0x8D9298), handLight: NSColor(hex: 0xC9CDD2),
+                            lume: NSColor(hex: 0xD9F6E1), accent: NSColor(hex: 0xE3855A),
+                            wheel: NSColor(hex: 0x23272C), wheelInk: NSColor(hex: 0xB9B4A9), dark: true)
         }
     }
 }
@@ -137,11 +149,13 @@ enum Fonts {
 // MARK: - Configuration shared by the app and the screen saver
 
 struct NguvaConfig: Codable, Equatable {
-    var palette: Palette = .chalk
+    var palette: Palette = .linen
     var style: DialStyle = .numerals
     var typeface: Typeface = .jost
     var seconds: SecondsMode = .sweep
     var date = true
+    /// 5, 10, 15 … 60 around the minute track.
+    var minutes = true
     var burnGuard: BurnGuard = .gentle
     var dim = true
     /// Seconds since 1970 when this was saved: the saver uses whichever copy is newer.
@@ -157,6 +171,7 @@ struct NguvaConfig: Codable, Equatable {
         typeface = (try? c.decode(Typeface.self, forKey: .typeface)) ?? d.typeface
         seconds = (try? c.decode(SecondsMode.self, forKey: .seconds)) ?? d.seconds
         date = (try? c.decode(Bool.self, forKey: .date)) ?? d.date
+        minutes = (try? c.decode(Bool.self, forKey: .minutes)) ?? d.minutes
         burnGuard = (try? c.decode(BurnGuard.self, forKey: .burnGuard)) ?? d.burnGuard
         dim = (try? c.decode(Bool.self, forKey: .dim)) ?? d.dim
         updated = (try? c.decode(Double.self, forKey: .updated)) ?? 0
@@ -164,7 +179,7 @@ struct NguvaConfig: Codable, Equatable {
 
     static func == (a: NguvaConfig, b: NguvaConfig) -> Bool {
         a.palette == b.palette && a.style == b.style && a.typeface == b.typeface && a.seconds == b.seconds
-            && a.date == b.date && a.burnGuard == b.burnGuard && a.dim == b.dim
+            && a.date == b.date && a.minutes == b.minutes && a.burnGuard == b.burnGuard && a.dim == b.dim
     }
 
     var json: Data? { try? JSONEncoder().encode(self) }

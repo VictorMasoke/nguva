@@ -71,6 +71,7 @@ struct Sidebar: View {
                     }
                     Section(title: "Details") {
                         Toggle("Date window at three o'clock", isOn: $model.config.date)
+                        Toggle("Minute numbers around the dial", isOn: $model.config.minutes)
                         Toggle("Dim after an hour", isOn: $model.config.dim)
                     }
                     Section(title: "Burn-in guard") {
@@ -112,9 +113,10 @@ struct Sidebar: View {
                 Button { model.config.palette = p } label: {
                     VStack(spacing: 6) {
                         ZStack {
-                            Circle().fill(Color(nsColor: c.field))
-                            Circle().fill(Color(nsColor: c.dial)).padding(5)
-                            Capsule().fill(Color(nsColor: c.ink)).frame(width: 3, height: 13).offset(y: -5)
+                            Circle().fill(Color(nsColor: c.surface))
+                            Circle().stroke(Color.primary.opacity(0.12), lineWidth: 1)
+                            Capsule().fill(Color(nsColor: c.dark ? c.lume : c.ink)).frame(width: 3, height: 13).offset(y: -5)
+                                .shadow(color: c.dark ? Color(nsColor: c.glow).opacity(0.9) : .clear, radius: 3)
                             Capsule().fill(Color(nsColor: c.accent)).frame(width: 1.5, height: 16).rotationEffect(.degrees(120)).offset(x: 5, y: 3)
                         }
                         .frame(width: 42, height: 42)

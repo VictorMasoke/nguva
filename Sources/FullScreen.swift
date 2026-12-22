@@ -13,7 +13,7 @@ final class FullScreen {
             let w = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false, screen: screen)
             w.level = .screenSaver
             w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
-            w.backgroundColor = config.palette.colors.field
+            w.backgroundColor = config.palette.colors.surface
             w.isReleasedWhenClosed = false
             let clock = ClockView(frame: CGRect(origin: .zero, size: screen.frame.size), config: config)
             clock.allowsDim = true

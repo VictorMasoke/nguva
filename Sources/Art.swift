@@ -5,10 +5,11 @@ enum Art {
     /// A 1024 px icon: the Cobalt Index clock inside the macOS rounded square.
     static func iconImage(px: Int) -> CGImage? {
         var cfg = NguvaConfig()
-        cfg.palette = .cobalt
+        cfg.palette = .night
         cfg.style = .index
         cfg.typeface = .jost
         cfg.date = false
+        cfg.minutes = false
         let s = CGFloat(px)
         let body = s * 824 / 1024
         guard let clock = Stills.image(config: cfg, pixels: CGSize(width: body * 1.1, height: body * 1.1), at: stillMoment),
@@ -20,7 +21,7 @@ enum Art {
         ctx.saveGState()
         ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.012), blur: s * 0.03, color: NSColor.black.withAlphaComponent(0.35).cgColor)
         ctx.addPath(shape)
-        ctx.setFillColor(Palette.cobalt.colors.field.cgColor)
+        ctx.setFillColor(Palette.night.colors.surface.cgColor)
         ctx.fillPath()
         ctx.restoreGState()
         ctx.addPath(shape)
@@ -43,13 +44,13 @@ enum Art {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let size = CGSize(width: 2400, height: 1500)
         let looks: [(String, Palette, DialStyle, Typeface)] = [
-            ("chalk", .chalk, .numerals, .jost),
-            ("ink", .ink, .index, .shoulders),
-            ("cobalt", .cobalt, .quiet, .instrument),
-            ("moss", .moss, .numerals, .instrument),
-            ("ochre", .ochre, .index, .jost),
-            ("chalk-quiet", .chalk, .quiet, .shoulders),
-            ("ink-numerals", .ink, .numerals, .shoulders),
+            ("linen", .linen, .numerals, .jost),
+            ("night", .night, .index, .jost),
+            ("sage", .sage, .quiet, .instrument),
+            ("mist", .mist, .index, .shoulders),
+            ("clay", .clay, .numerals, .instrument),
+            ("night-numerals", .night, .numerals, .shoulders),
+            ("linen-quiet", .linen, .quiet, .jost),
         ]
         for (name, p, s, t) in looks {
             var c = NguvaConfig()
