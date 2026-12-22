@@ -51,6 +51,11 @@ enum Art {
             ("clay", .clay, .numerals, .instrument),
             ("night-numerals", .night, .numerals, .shoulders),
             ("linen-quiet", .linen, .quiet, .jost),
+            ("chalk", .chalk, .numerals, .jost),
+            ("noir", .noir, .index, .shoulders),
+            ("cobalt", .cobalt, .quiet, .jost),
+            ("saffron", .saffron, .index, .jost),
+            ("vermilion", .vermilion, .numerals, .instrument),
         ]
         for (name, p, s, t) in looks {
             var c = NguvaConfig()

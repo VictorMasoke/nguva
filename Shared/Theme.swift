@@ -12,6 +12,10 @@ extension NSColor {
 
 enum Palette: String, CaseIterable, Codable {
     case linen, sage, mist, clay, night
+    case chalk, noir, cobalt, saffron, vermilion
+
+    static let soft: [Palette] = [.linen, .sage, .mist, .clay, .night]
+    static let bold: [Palette] = [.chalk, .noir, .cobalt, .saffron, .vermilion]
 
     var title: String {
         switch self {
@@ -20,6 +24,11 @@ enum Palette: String, CaseIterable, Codable {
         case .mist: "Mist"
         case .clay: "Clay"
         case .night: "Night"
+        case .chalk: "Chalk"
+        case .noir: "Noir"
+        case .cobalt: "Cobalt"
+        case .saffron: "Saffron"
+        case .vermilion: "Vermilion"
         }
     }
 
@@ -32,7 +41,8 @@ enum Palette: String, CaseIterable, Codable {
         let accent: NSColor     // seconds hand
         let wheel: NSColor      // date disc
         let wheelInk: NSColor   // date numeral
-        let dark: Bool          // dark dial: lume glows
+        let dark: Bool          // dark dial: deeper shadows, softer light
+        var glows = false       // luminous hands and markers that glow (Night)
 
         var shadow: NSColor { surface.blended(withFraction: dark ? 0.85 : 0.62, of: .black) ?? .black }
         var glow: NSColor { NSColor(srgbRed: 0.55, green: 0.98, blue: 0.72, alpha: 1) }
@@ -47,6 +57,17 @@ enum Palette: String, CaseIterable, Codable {
                       wheel: NSColor(hex: wheel), wheelInk: i, dark: false)
     }
 
+    /// High-contrast colourways: crisp hands in one strong colour, faceted for depth.
+    private static func bold(_ surface: UInt32, _ ink: UInt32, _ accent: UInt32, _ wheel: UInt32, _ wheelInk: UInt32, dark: Bool) -> Colors {
+        let i = NSColor(hex: ink)
+        let s = NSColor(hex: surface)
+        let lit = dark ? i : (i.blended(withFraction: 0.32, of: .white) ?? i)
+        let shaded = dark ? (i.blended(withFraction: 0.22, of: .black) ?? i) : i
+        return Colors(surface: s, ink: i, hand: shaded, handLight: lit,
+                      lume: dark ? (i.blended(withFraction: 0.18, of: s) ?? i) : (s.blended(withFraction: 0.5, of: .white) ?? s),
+                      accent: NSColor(hex: accent), wheel: NSColor(hex: wheel), wheelInk: NSColor(hex: wheelInk), dark: dark)
+    }
+
     var colors: Colors {
         switch self {
         case .linen: Self.light(0xEAE5DC, 0x48443E, 0xCF6F55, 0xF7F3EC)
@@ -56,7 +77,12 @@ enum Palette: String, CaseIterable, Codable {
         case .night: Colors(surface: NSColor(hex: 0x181B1F), ink: NSColor(hex: 0x86837C),
                             hand: NSColor(hex: 0x8D9298), handLight: NSColor(hex: 0xC9CDD2),
                             lume: NSColor(hex: 0xD9F6E1), accent: NSColor(hex: 0xE3855A),
-                            wheel: NSColor(hex: 0x23272C), wheelInk: NSColor(hex: 0xB9B4A9), dark: true)
+                            wheel: NSColor(hex: 0x23272C), wheelInk: NSColor(hex: 0xB9B4A9), dark: true, glows: true)
+        case .chalk:     Self.bold(0xF3F0E9, 0x121212, 0xE63B2E, 0xFFFFFF, 0x121212, dark: false)
+        case .noir:      Self.bold(0x0B0B0C, 0xF4F3EF, 0xFF5A1F, 0xF4F3EF, 0x0B0B0C, dark: true)
+        case .cobalt:    Self.bold(0x1F45B0, 0xF6F3EA, 0xFFC52E, 0xF6F3EA, 0x1F45B0, dark: true)
+        case .saffron:   Self.bold(0xF0B323, 0x141414, 0x1D3FBF, 0xFBF6EA, 0x141414, dark: false)
+        case .vermilion: Self.bold(0xD8432C, 0xFBF5EC, 0x151515, 0xFBF5EC, 0xD8432C, dark: true)
         }
     }
 }

@@ -3,7 +3,7 @@
 <h1 align="center">Nguva for Mac</h1>
 
 <p align="center"><strong>A big, quiet wall-clock screen saver for macOS.</strong><br>
-Your whole screen becomes the dial: soft colours, raised markers, bevelled hands, minute numbers, a real date window, a glowing Night theme and a burn-in guard.</p>
+Your whole screen becomes the dial: ten soft and bold colours, raised markers, bevelled hands, minute numbers, a real date window, a glowing Night theme and a burn-in guard.</p>
 
 <p align="center">
   <a href="https://github.com/VictorMasoke/nguva/releases/latest/download/Nguva.dmg"><b>Download Nguva.dmg</b></a> ·
@@ -43,7 +43,7 @@ Your whole screen becomes the dial: soft colours, raised markers, bevelled hands
 | **Night** | A dark dial with steel hands and markers whose luminous inserts glow, like a real watch in the dark. |
 | **Minute numbers** | 5, 10, 15 … 60 around the minute track (can be turned off). |
 | **Date window** | A cut-out at three o'clock: recessed frame, date wheel, and the shadow of the dial's edge. Changes at midnight. |
-| **Five soft colourways** | Linen, Sage, Mist, Clay and Night. Muted, low-contrast colours. |
+| **Ten colourways** | Soft: Linen, Sage, Mist, Clay and Night. Bold, high contrast: Chalk, Noir, Cobalt, Saffron and Vermilion. |
 | **Three dials** | *Numerals* (Bauhaus-style figures), *Index* (framed batons with lume), *Quiet* (dots and four bars). |
 | **Three typefaces** | Jost, Instrument Serif and Big Shoulders Display, bundled under the SIL Open Font License. |
 | **Seconds hand** | Smooth sweep, a ticking hand with a little spring, or none. |
@@ -59,6 +59,10 @@ Your whole screen becomes the dial: soft colours, raised markers, bevelled hands
 | Night · Index · Jost | Sage · Quiet · Instrument Serif |
 | ![Mist, Index dial](docs/assets/shots/mist.jpg) | ![Clay, Numerals dial](docs/assets/shots/clay.jpg) |
 | Mist · Index · Big Shoulders | Clay · Numerals · Instrument Serif |
+| ![Noir, Index dial](docs/assets/shots/noir.jpg) | ![Saffron, Index dial](docs/assets/shots/saffron.jpg) |
+| Noir · Index · Big Shoulders (bold) | Saffron · Index · Jost (bold) |
+| ![Cobalt, Quiet dial](docs/assets/shots/cobalt.jpg) | ![Vermilion, Numerals dial](docs/assets/shots/vermilion.jpg) |
+| Cobalt · Quiet · Jost (bold) | Vermilion · Numerals · Instrument Serif (bold) |
 
 The app, with its live preview:
 

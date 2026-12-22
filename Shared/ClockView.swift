@@ -87,7 +87,7 @@ final class ClockView: NSView {
     }
 
     private var hands: Hands {
-        let night = colors.dark
+        let night = colors.glows
         switch config.style {
         case .numerals:
             return Hands(hour: HandSpec(len: 0.5, tail: 0.1, wBase: 0.05, wTip: 0.036, tip: .point, lume: night),
@@ -339,17 +339,17 @@ final class ClockView: NSView {
             body.setAffineTransform(CGAffineTransform(rotationAngle: -m.angle))
             body.cornerRadius = corner
             body.allowsEdgeAntialiasing = true
-            body.backgroundColor = (c.dark ? c.hand : c.ink).cgColor
+            body.backgroundColor = (c.glows ? c.hand : c.ink).cgColor
             face.addSublayer(body)
 
-            if c.dark || config.style == .index {
+            if c.glows || config.style == .index {
                 // Luminous fill; it glows on the dark dial.
                 let inset = m.round ? min(m.size.width, m.size.height) * 0.2 : m.size.width * 0.24
                 let lume = CALayer()
                 lume.frame = body.bounds.insetBy(dx: inset, dy: m.round ? inset : m.size.height * 0.08)
                 lume.cornerRadius = m.round ? lume.frame.width / 2 : corner * 0.5
                 lume.backgroundColor = c.lume.cgColor
-                if c.dark { glow(lume) }
+                if c.glows { glow(lume) }
                 body.addSublayer(lume)
             }
         }
@@ -450,7 +450,7 @@ final class ClockView: NSView {
         arm.addSublayer(shape(right, c.hand))
         if h.lume {
             let l = shape(lumePath(h), c.lume)
-            if c.dark {
+            if c.glows {
                 l.shadowColor = c.glow.cgColor
                 l.shadowOpacity = 0.9
                 l.shadowRadius = 0.024 * R
@@ -516,7 +516,7 @@ final class ClockView: NSView {
             edge.frame = CGRect(x: -w / 2, y: 0.02 * R, width: w * 0.4, height: (h.secLen - 0.02) * R)
             edge.backgroundColor = NSColor.white.withAlphaComponent(0.35).cgColor
             arm.addSublayer(edge)
-            if c.dark {
+            if c.glows {
                 let d = (config.style == .quiet ? 0.026 : 0.024) * R
                 let y = (config.style == .quiet ? 0.68 : 0.7) * R
                 let dot = CALayer()

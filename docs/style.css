@@ -28,6 +28,31 @@
   --wheel: #23272C; --wheel-ink: #B9B4A9; --recess: #0D0F11; --cast: #000; --cast-o: .9; --edge: rgba(255,255,255,.32);
   --glow: #8CFAB8; --text: #D3CFC6; --soft: rgba(201,197,188,.66); --rule: rgba(201,197,188,.14);
 }
+[data-palette="chalk"] {
+  --surface: #F3F0E9; --ink: #121212; --hand: #121212; --hand-light: #5E5E5E; --lume: #F9F8F4; --accent: #E63B2E;
+  --wheel: #FFFFFF; --wheel-ink: #121212; --recess: #C2C0BA; --cast: #5C5B58; --cast-o: .5; --edge: rgba(255,255,255,.7);
+  --soft: rgba(18,18,18,.68); --rule: rgba(18,18,18,.16);
+}
+[data-palette="noir"] {
+  --surface: #0B0B0C; --ink: #F4F3EF; --hand: #BEBDBA; --hand-light: #F4F3EF; --lume: #CACAC6; --accent: #FF5A1F;
+  --wheel: #F4F3EF; --wheel-ink: #0B0B0C; --recess: #050506; --cast: #000; --cast-o: .9; --edge: rgba(255,255,255,.3);
+  --soft: rgba(244,243,239,.66); --rule: rgba(244,243,239,.16);
+}
+[data-palette="cobalt"] {
+  --surface: #1F45B0; --ink: #F6F3EA; --hand: #C0BDB6; --hand-light: #F6F3EA; --lume: #CFD4E0; --accent: #FFC52E;
+  --wheel: #F6F3EA; --wheel-ink: #1F45B0; --recess: #11265F; --cast: #050F2E; --cast-o: .7; --edge: rgba(255,255,255,.3);
+  --soft: rgba(246,243,234,.74); --rule: rgba(246,243,234,.2);
+}
+[data-palette="saffron"] {
+  --surface: #F0B323; --ink: #141414; --hand: #141414; --hand-light: #5E5E5E; --lume: #F8D991; --accent: #1D3FBF;
+  --wheel: #FBF6EA; --wheel-ink: #141414; --recess: #C08F1C; --cast: #5B4410; --cast-o: .5; --edge: rgba(255,255,255,.55);
+  --soft: rgba(20,20,20,.72); --rule: rgba(20,20,20,.2);
+}
+[data-palette="vermilion"] {
+  --surface: #D8432C; --ink: #FBF5EC; --hand: #C4BFB8; --hand-light: #FBF5EC; --lume: #F5D5C9; --accent: #151515;
+  --wheel: #FBF5EC; --wheel-ink: #D8432C; --recess: #8A2A1C; --cast: #3A0D06; --cast-o: .6; --edge: rgba(255,255,255,.35);
+  --soft: rgba(251,245,236,.78); --rule: rgba(251,245,236,.24);
+}
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -106,6 +131,9 @@ button { font: inherit; color: inherit; }
 
 .picker { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); display: grid; gap: 1rem; max-width: 30rem; }
 .picker .row { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; }
+.chip-rows { display: grid; gap: .55rem; }
+.chip-rows .sub { font-size: .75rem; color: var(--soft); width: 2.6rem; display: inline-block; }
+.chip-row { display: flex; align-items: center; }
 .chips { display: flex; gap: .7rem; }
 .chip {
   width: 2.1rem; height: 2.1rem; padding: 0; cursor: pointer;
@@ -185,6 +213,7 @@ section.looks, section.details, section.install { padding: clamp(4rem, 9vw, 8rem
 .gallery figure { margin: 0; }
 .gallery .wide { grid-column: span 2; }
 .gallery img { width: 100%; outline: 1px solid var(--rule); }
+.gallery-title { margin: clamp(2.5rem, 5vw, 4rem) 0 1.2rem; }
 .gallery figcaption { margin-top: .55rem; font-family: 'Big Shoulders Display', sans-serif; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; color: var(--soft); }
 
 .points { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }

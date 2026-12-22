@@ -106,8 +106,17 @@ struct Sidebar: View {
     }
 
     private var palettes: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            swatches(Palette.soft, label: "Soft")
+            swatches(Palette.bold, label: "Bold")
+        }
+    }
+
+    private func swatches(_ list: [Palette], label: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+        Text(label).font(.system(size: 11)).foregroundStyle(.secondary)
         HStack(spacing: 14) {
-            ForEach(Palette.allCases, id: \.self) { p in
+            ForEach(list, id: \.self) { p in
                 let c = p.colors
                 let on = model.config.palette == p
                 Button { model.config.palette = p } label: {
@@ -115,8 +124,8 @@ struct Sidebar: View {
                         ZStack {
                             Circle().fill(Color(nsColor: c.surface))
                             Circle().stroke(Color.primary.opacity(0.12), lineWidth: 1)
-                            Capsule().fill(Color(nsColor: c.dark ? c.lume : c.ink)).frame(width: 3, height: 13).offset(y: -5)
-                                .shadow(color: c.dark ? Color(nsColor: c.glow).opacity(0.9) : .clear, radius: 3)
+                            Capsule().fill(Color(nsColor: c.glows ? c.lume : c.ink)).frame(width: 3, height: 13).offset(y: -5)
+                                .shadow(color: c.glows ? Color(nsColor: c.glow).opacity(0.9) : .clear, radius: 3)
                             Capsule().fill(Color(nsColor: c.accent)).frame(width: 1.5, height: 16).rotationEffect(.degrees(120)).offset(x: 5, y: 3)
                         }
                         .frame(width: 42, height: 42)
@@ -129,6 +138,7 @@ struct Sidebar: View {
             }
         }
         .padding(.leading, 4)
+        }
     }
 
     private var dials: some View {

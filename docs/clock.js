@@ -4,7 +4,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.getElementById('clock');
   const root = document.documentElement;
-  const PALETTES = ['linen', 'sage', 'mist', 'clay', 'night'];
+  const PALETTES = ['linen', 'sage', 'mist', 'clay', 'night', 'chalk', 'noir', 'cobalt', 'saffron', 'vermilion'];
   const saved = localStorage.getItem('nguva.palette');
   const state = {
     palette: PALETTES.includes(saved) ? saved : 'linen',
