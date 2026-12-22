@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="chalk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nguva for Mac: a big, quiet wall-clock screen saver</title>
+<meta name="description" content="Nguva is a free analog clock screen saver for macOS. A big, minimal dial with a real date window, five colourways, three dials, three typefaces and a burn-in guard. Universal, about 3 MB, near-zero CPU.">
+<meta name="keywords" content="mac clock screen saver, macOS screensaver, analog clock screensaver, minimalist clock, bauhaus clock, wall clock mac, burn-in protection, free mac app">
+<link rel="canonical" href="https://victormasoke.github.io/nguva/">
+<meta name="theme-color" content="#D9D5CB">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nguva for Mac: a wall clock for your screen saver">
+<meta property="og:description" content="A big, minimal analog clock screen saver for macOS, with a real date window and a burn-in guard. Free and open source.">
+<meta property="og:url" content="https://victormasoke.github.io/nguva/">
+<meta property="og:image" content="https://victormasoke.github.io/nguva/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Jost.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/InstrumentSerif.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Nguva",
+  "alternateName": "Nguva for Mac",
+  "operatingSystem": "macOS 14 or later",
+  "applicationCategory": "LifestyleApplication",
+  "softwareVersion": "1.0.0",
+  "fileSize": "3MB",
+  "description": "A big, minimal analog clock screen saver for macOS with a date window, five colourways, three dials, three typefaces and a burn-in guard.",
+  "image": "https://victormasoke.github.io/nguva/assets/og.jpg",
+  "downloadUrl": "https://github.com/VictorMasoke/nguva/releases/latest/download/Nguva.dmg",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Victor Masoke", "url": "https://github.com/VictorMasoke" }
+}
+</script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Nguva home"><span class="mark-dot" aria-hidden="true"></span>Nguva</a>
+  <nav>
+    <a href="#looks">Looks</a>
+    <a href="#details">Details</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/VictorMasoke/nguva">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="label">Screen saver for macOS</p>
+      <h1>Nguva</h1>
+      <p class="lede">A wall clock for the moments your Mac sits idle. One big, quiet dial, a date window cut into it like a real watch, and nothing else.</p>
+      <div class="cta">
+        <a class="button solid" href="https://github.com/VictorMasoke/nguva/releases/latest/download/Nguva.dmg">Download for Mac</a>
+        <a class="button line" href="https://github.com/VictorMasoke/nguva">Source on GitHub</a>
+      </div>
+      <p class="fine">Version 1.0.0 · Free · macOS 14 or later · Apple silicon and Intel · 3 MB</p>
+
+      <div class="picker" aria-label="Try the clock">
+        <div class="row">
+          <span class="label">Colour</span>
+          <div class="chips">
+            <button data-set="palette:chalk" data-name="Chalk" class="chip" style="--c:#F0EDE6;--a:#E0442A" aria-label="Chalk"></button>
+            <button data-set="palette:ink" data-name="Ink" class="chip" style="--c:#17171A;--a:#FF8A3D" aria-label="Ink"></button>
+            <button data-set="palette:cobalt" data-name="Cobalt" class="chip" style="--c:#2347AA;--a:#FFC93C" aria-label="Cobalt"></button>
+            <button data-set="palette:moss" data-name="Moss" class="chip" style="--c:#273A32;--a:#E59A68" aria-label="Moss"></button>
+            <button data-set="palette:ochre" data-name="Ochre" class="chip" style="--c:#DEAA40;--a:#2146B0" aria-label="Ochre"></button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Dial</span>
+          <div class="seg">
+            <button data-set="dial:numerals" data-name="Numerals">Numerals</button>
+            <button data-set="dial:index" data-name="Index">Index</button>
+            <button data-set="dial:quiet" data-name="Quiet">Quiet</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Type</span>
+          <div class="seg">
+            <button data-set="type:jost" data-name="Jost" class="f-jost">Jost</button>
+            <button data-set="type:instrument" data-name="Instrument Serif" class="f-instrument">Instrument</button>
+            <button data-set="type:shoulders" data-name="Big Shoulders" class="f-shoulders">Shoulders</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figure class="hero-clock">
+      <svg id="clock" viewBox="-112 -112 224 224" role="img" aria-label="A live Nguva clock showing the current time"></svg>
+      <figcaption><span id="now-showing">Chalk · Numerals · Jost</span><span>This is the real clock, running in your browser.</span></figcaption>
+    </figure>
+  </section>
+
+  <p class="meaning"><em>Nguva</em> is the Shona word for time.</p>
+
+  <section id="looks" class="looks">
+    <div class="section-head">
+      <p class="label">01 · Looks</p>
+      <h2>Five colours.<br>Three dials. Three typefaces.</h2>
+      <p>Every combination is drawn as vectors, so it stays sharp on a 13-inch laptop and a 6K display alike. A few of them:</p>
+    </div>
+    <div class="gallery">
+      <figure class="wide"><img src="assets/shots/chalk.jpg" alt="Nguva in Chalk with the Numerals dial in Jost: off-white face, black hands, red seconds hand, date window at three" width="1600" height="1000" loading="lazy"><figcaption>Chalk · Numerals · Jost</figcaption></figure>
+      <figure><img src="assets/shots/ink.jpg" alt="Nguva in Ink with the Index dial: near-black face, cream baton markers, orange seconds hand" width="1600" height="1000" loading="lazy"><figcaption>Ink · Index · Big Shoulders</figcaption></figure>
+      <figure><img src="assets/shots/cobalt.jpg" alt="Nguva in Cobalt with the Quiet dial: blue face, white dots and bars, yellow seconds hand" width="1600" height="1000" loading="lazy"><figcaption>Cobalt · Quiet · Instrument Serif</figcaption></figure>
+      <figure><img src="assets/shots/moss.jpg" alt="Nguva in Moss with serif numerals: deep green face, cream numerals, copper seconds hand" width="1600" height="1000" loading="lazy"><figcaption>Moss · Numerals · Instrument Serif</figcaption></figure>
+      <figure><img src="assets/shots/ochre.jpg" alt="Nguva in Ochre with the Index dial: mustard face, black batons, blue seconds hand" width="1600" height="1000" loading="lazy"><figcaption>Ochre · Index · Jost</figcaption></figure>
+      <figure class="wide"><img src="assets/shots/ink-numerals.jpg" alt="Nguva in Ink with condensed Big Shoulders numerals and a black date wheel" width="1600" height="1000" loading="lazy"><figcaption>Ink · Numerals · Big Shoulders</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="details" class="details">
+    <div class="section-head">
+      <p class="label">02 · Details</p>
+      <h2>Small things, done properly.</h2>
+    </div>
+    <ol class="points">
+      <li><span class="n">01</span><div><h3>A real date window</h3><p>The date sits in a cut-out at three o'clock: a recessed frame, the date wheel behind it, and the shadow the dial's edge throws across the top. It changes over at midnight.</p></div></li>
+      <li><span class="n">02</span><div><h3>Burn-in guard</h3><p>The whole clock wanders on a slow path, so no pixel holds the same colour for long. <em>Strong</em> drifts further and lets the dial breathe in size, for OLED and plasma screens. After an hour, it can dim itself to half brightness.</p></div></li>
+      <li><span class="n">03</span><div><h3>Close to zero CPU</h3><p>Each hand turns as a long Core Animation spin that runs on the graphics chip. The app wakes once a second to check the time, and does nothing else. Choose a sweeping or a ticking seconds hand, or none.</p></div></li>
+      <li><span class="n">04</span><div><h3>Three typefaces, made for numerals</h3><p>Jost for the geometric Bauhaus look, Instrument Serif for something softer, Big Shoulders for tall condensed figures. All three ship inside the app under the SIL Open Font License.</p></div></li>
+      <li><span class="n">05</span><div><h3>Set it up where you like</h3><p>The Nguva app has a live preview of every choice and installs the screen saver in one click. You can also change everything later from <em>Options…</em> in System Settings.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="install" class="install">
+    <div class="section-head">
+      <p class="label">03 · Install</p>
+      <h2>Three steps, about a minute.</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="n">1</span><h3>Download</h3><p>Open <a href="https://github.com/VictorMasoke/nguva/releases/latest/download/Nguva.dmg">Nguva.dmg</a> and drag Nguva into Applications.</p></li>
+      <li><span class="n">2</span><h3>Install the saver</h3><p>Open Nguva, pick your look and click <em>Install Screen Saver</em>.</p></li>
+      <li><span class="n">3</span><h3>Choose it</h3><p>In <em>System Settings › Screen Saver</em>, select Nguva. <em>Start Now</em> in the app shows it straight away.</p></li>
+    </ol>
+    <p class="note">Nguva isn't notarised by Apple yet. The first time, Control-click the app and choose <em>Open</em>, or allow it under <em>System Settings › Privacy &amp; Security</em>. Prefer only the saver? Download <a href="https://github.com/VictorMasoke/nguva/releases/latest">Nguva-Saver.zip</a> and double-click <em>Nguva.saver</em>.</p>
+    <div class="cta">
+      <a class="button solid" href="https://github.com/VictorMasoke/nguva/releases/latest/download/Nguva.dmg">Download Nguva</a>
+      <a class="button line" href="https://github.com/VictorMasoke/nguva/releases">All releases</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><span class="mark"><span class="mark-dot" aria-hidden="true"></span>Nguva</span> for Mac</p>
+  <p>Open source on <a href="https://github.com/VictorMasoke/nguva">GitHub</a>. Typefaces: Jost, Instrument Serif and Big Shoulders Display, under the SIL Open Font License.</p>
+  <p>© 2026 Victor Masoke. From the maker of <a href="https://victormasoke.github.io/brim/">Brim</a>.</p>
+</footer>
+
+<script src="clock.js"></script>
+</body>
+</html>

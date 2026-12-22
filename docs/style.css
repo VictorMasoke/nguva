@@ -1,0 +1,203 @@
+@font-face { font-family: 'Jost'; src: url(fonts/Jost.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; src: url(fonts/InstrumentSerif.ttf) format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Big Shoulders Display'; src: url(fonts/BigShouldersDisplay.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
+
+/* The five colourways from the app. The page takes on whichever one the clock wears. */
+:root, [data-palette="chalk"] {
+  --field: #D9D5CB; --dial: #F0EDE6; --ink: #1A1A1A; --accent: #E0442A; --wheel: #FBFAF7; --wheel-ink: #1A1A1A;
+  --recess: #B3B0AA; --dial-shadow: .2; --hand-shadow: .26; --soft: rgba(26,26,26,.62); --rule: rgba(26,26,26,.16);
+}
+[data-palette="ink"] {
+  --field: #0C0C0D; --dial: #17171A; --ink: #ECE8DF; --accent: #FF8A3D; --wheel: #0E0E10; --wheel-ink: #ECE8DF;
+  --recess: #0A0A0C; --dial-shadow: .55; --hand-shadow: .5; --soft: rgba(236,232,223,.62); --rule: rgba(236,232,223,.14);
+}
+[data-palette="cobalt"] {
+  --field: #1B3A90; --dial: #2347AA; --ink: #F4F1EA; --accent: #FFC93C; --wheel: #F4F1EA; --wheel-ink: #1B3A90;
+  --recess: #10204D; --dial-shadow: .5; --hand-shadow: .45; --soft: rgba(244,241,234,.7); --rule: rgba(244,241,234,.2);
+}
+[data-palette="moss"] {
+  --field: #1D2B25; --dial: #273A32; --ink: #EAE3D1; --accent: #E59A68; --wheel: #EAE3D1; --wheel-ink: #1D2B25;
+  --recess: #121A17; --dial-shadow: .55; --hand-shadow: .5; --soft: rgba(234,227,209,.66); --rule: rgba(234,227,209,.16);
+}
+[data-palette="ochre"] {
+  --field: #CB962F; --dial: #DEAA40; --ink: #19160F; --accent: #2146B0; --wheel: #F8F0DE; --wheel-ink: #19160F;
+  --recess: #9F7A2E; --dial-shadow: .26; --hand-shadow: .3; --soft: rgba(25,22,15,.7); --rule: rgba(25,22,15,.2);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 'Jost', system-ui, sans-serif;
+  transition: background-color .5s ease, color .5s ease;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+em { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.12em; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.label {
+  margin: 0;
+  font-family: 'Big Shoulders Display', sans-serif;
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+/* Top bar */
+.bar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem clamp(1.25rem, 4vw, 3.5rem);
+  background: var(--field);
+  transition: background-color .5s ease;
+}
+.mark { display: inline-flex; align-items: center; gap: .55rem; font-weight: 500; letter-spacing: .02em; text-decoration: none; font-size: 1.1rem; }
+.mark-dot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--accent); }
+.bar nav { display: flex; gap: clamp(1rem, 2.5vw, 2.2rem); }
+.bar nav a { text-decoration: none; font-size: .95rem; }
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  min-height: calc(100svh - 4rem);
+  padding: 0 clamp(1.25rem, 4vw, 3.5rem) 3rem;
+}
+.hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(5rem, 13vw, 11.5rem);
+  line-height: .86;
+  letter-spacing: -.02em;
+  margin: .35rem 0 1.4rem -.04em;
+}
+.lede { font-size: clamp(1.1rem, 1.5vw, 1.3rem); max-width: 30rem; margin: 0 0 2rem; }
+.fine { font-size: .85rem; color: var(--soft); margin: 1rem 0 0; }
+
+.cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+.button {
+  display: inline-block;
+  padding: .95rem 1.5rem;
+  text-decoration: none;
+  font-weight: 500;
+  letter-spacing: .01em;
+  border: 1.5px solid var(--ink);
+  transition: background-color .2s ease, color .2s ease, transform .12s ease;
+}
+.button:active { transform: translateY(1px); }
+.button.solid { background: var(--ink); color: var(--field); }
+.button.solid:hover { background: var(--accent); border-color: var(--accent); color: var(--field); }
+.button.line:hover { background: var(--ink); color: var(--field); }
+
+.picker { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); display: grid; gap: 1rem; max-width: 30rem; }
+.picker .row { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; }
+.chips { display: flex; gap: .7rem; }
+.chip {
+  width: 2.1rem; height: 2.1rem; padding: 0; cursor: pointer;
+  border-radius: 50%; border: 0; position: relative;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--rule);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.chip::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: .42rem; height: .42rem; margin: -.21rem 0 0 -.21rem; border-radius: 50%; background: var(--a); }
+.chip:hover { transform: scale(1.08); }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--field), 0 0 0 3.5px var(--ink); }
+.seg { display: flex; border: 1px solid var(--rule); width: fit-content; }
+.seg button {
+  background: transparent; border: 0; padding: .45rem .9rem; cursor: pointer; font-size: .92rem;
+  border-right: 1px solid var(--rule);
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { color: var(--accent); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--field); }
+.f-jost { font-family: 'Jost', sans-serif; }
+.f-instrument { font-family: 'Instrument Serif', serif; font-size: 1.05rem !important; }
+.f-shoulders { font-family: 'Big Shoulders Display', sans-serif; font-weight: 600; letter-spacing: .02em; }
+
+.hero-clock { margin: 0; display: grid; justify-items: center; gap: .6rem; }
+#clock { width: min(100%, 78svh); height: auto; aspect-ratio: 1; overflow: visible; }
+.hero-clock figcaption { display: flex; flex-direction: column; align-items: center; gap: .1rem; font-size: .85rem; color: var(--soft); }
+#now-showing { font-family: 'Big Shoulders Display', sans-serif; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: .8rem; color: var(--ink); }
+
+#clock .dial { fill: var(--dial); transition: fill .5s ease; }
+#clock .ink { fill: var(--ink); }
+#clock .minor { fill: var(--ink); opacity: .5; }
+#clock .num, #clock .brand { fill: var(--ink); }
+#clock .brand { opacity: .82; }
+#clock .accent { fill: var(--accent); }
+#clock .pin { fill: var(--dial); }
+#clock .recess { fill: var(--recess); }
+#clock .wheel { fill: var(--wheel); }
+#clock .shade { fill: #000; opacity: .18; }
+#clock .wheel-ink { fill: var(--wheel-ink); }
+#clock .fs-dial { flood-opacity: var(--dial-shadow); }
+#clock .fs-hand { flood-opacity: var(--hand-shadow); }
+
+.meaning {
+  margin: 0; padding: 2.2rem clamp(1.25rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  font-family: 'Instrument Serif', serif; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.2;
+}
+
+/* Sections */
+section.looks, section.details, section.install { padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 4vw, 3.5rem); }
+.section-head { max-width: 46rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.section-head h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+  line-height: 1;
+  letter-spacing: -.01em;
+  margin: .8rem 0 1rem;
+}
+.section-head p:not(.label) { color: var(--soft); max-width: 36rem; margin: 0; }
+
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, 1.6vw, 1.25rem); }
+.gallery figure { margin: 0; }
+.gallery .wide { grid-column: span 2; }
+.gallery img { width: 100%; outline: 1px solid var(--rule); }
+.gallery figcaption { margin-top: .55rem; font-family: 'Big Shoulders Display', sans-serif; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; color: var(--soft); }
+
+.points { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.points li { display: grid; grid-template-columns: minmax(4rem, 2fr) minmax(0, 10fr); gap: 1.5rem; padding: 2rem 0; border-bottom: 1px solid var(--rule); }
+.points .n, .steps .n { font-family: 'Big Shoulders Display', sans-serif; font-weight: 500; font-size: clamp(2.6rem, 5vw, 4rem); line-height: .9; color: var(--accent); }
+.points h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 500; margin-bottom: .4rem; }
+.points p { margin: 0; max-width: 40rem; color: var(--soft); }
+
+.steps { list-style: none; margin: 0 0 2.2rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); }
+.steps li { padding: 1.6rem 1.6rem 1.6rem 0; }
+.steps li + li { padding-left: 1.6rem; border-left: 1px solid var(--rule); }
+.steps h3 { font-size: 1.35rem; font-weight: 500; margin: 1rem 0 .3rem; }
+.steps p { margin: 0; color: var(--soft); }
+.note { max-width: 44rem; font-size: .95rem; color: var(--soft); margin: 0 0 2rem; }
+
+.foot { padding: 3rem clamp(1.25rem, 4vw, 3.5rem) 4rem; border-top: 1px solid var(--rule); font-size: .92rem; color: var(--soft); display: grid; gap: .3rem; }
+.foot p { margin: 0; }
+.foot .mark { color: var(--ink); }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 1rem; }
+  .hero-clock { order: -1; }
+  #clock { width: min(100%, 30rem); }
+  .steps { grid-template-columns: 1fr; }
+  .steps li, .steps li + li { padding: 1.4rem 0; border-left: 0; border-bottom: 1px solid var(--rule); }
+}
+@media (max-width: 620px) {
+  .bar nav a:not(:last-child) { display: none; }
+  .gallery { grid-template-columns: 1fr; }
+  .gallery .wide { grid-column: auto; }
+  .points li { grid-template-columns: 1fr; gap: .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body, .bar, #clock .dial { transition: none; }
+}
