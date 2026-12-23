@@ -11,11 +11,16 @@ extension NSColor {
 }
 
 enum Palette: String, CaseIterable, Codable {
-    case linen, sage, mist, clay, night
-    case chalk, noir, cobalt, saffron, vermilion
+    case linen, sage, mist, clay, eucalyptus, indigo, olive, ember
+    case night, harbour, lagoon, forest, iris, emerald, admiral
+    case chalk, noir, cobalt, saffron, vermilion, bordeaux
 
-    static let soft: [Palette] = [.linen, .sage, .mist, .clay, .night]
-    static let bold: [Palette] = [.chalk, .noir, .cobalt, .saffron, .vermilion]
+    /// Light, muted surfaces.
+    static let soft: [Palette] = [.linen, .sage, .mist, .clay, .eucalyptus, .indigo, .olive, .ember]
+    /// Dark, calm surfaces. Night's hands glow.
+    static let deep: [Palette] = [.night, .harbour, .lagoon, .forest, .iris, .emerald, .admiral]
+    /// Full contrast.
+    static let bold: [Palette] = [.chalk, .noir, .cobalt, .saffron, .vermilion, .bordeaux]
 
     var title: String {
         switch self {
@@ -29,6 +34,17 @@ enum Palette: String, CaseIterable, Codable {
         case .cobalt: "Cobalt"
         case .saffron: "Saffron"
         case .vermilion: "Vermilion"
+        case .eucalyptus: "Eucalyptus"
+        case .indigo: "Indigo"
+        case .olive: "Olive"
+        case .ember: "Ember"
+        case .harbour: "Harbour"
+        case .lagoon: "Lagoon"
+        case .forest: "Forest"
+        case .iris: "Iris"
+        case .emerald: "Emerald"
+        case .admiral: "Admiral"
+        case .bordeaux: "Bordeaux"
         }
     }
 
@@ -83,6 +99,18 @@ enum Palette: String, CaseIterable, Codable {
         case .cobalt:    Self.bold(0x1F45B0, 0xF6F3EA, 0xFFC52E, 0xF6F3EA, 0x1F45B0, dark: true)
         case .saffron:   Self.bold(0xF0B323, 0x141414, 0x1D3FBF, 0xFBF6EA, 0x141414, dark: false)
         case .vermilion: Self.bold(0xD8432C, 0xFBF5EC, 0x151515, 0xFBF5EC, 0xD8432C, dark: true)
+        case .bordeaux:  Self.bold(0x790D16, 0xF5EFE1, 0xAEC4D4, 0xF5EFE1, 0x790D16, dark: true)
+        // Soft and deep colourways drawn from Color Hunt palettes.
+        case .eucalyptus: Self.light(0xE4EEEA, 0x123B36, 0x3E8E7E, 0xF4F8F6)
+        case .indigo:     Self.light(0xF4F0EB, 0x3B3B5E, 0xC27E7E, 0xFBF9F6)
+        case .olive:      Self.light(0xF5EFE3, 0x4F5B2A, 0xB8892D, 0xFBF8F1)
+        case .ember:      Self.light(0xFCF2E5, 0x524646, 0xEC5B38, 0xFFFAF3)
+        case .harbour:    Self.bold(0x1C2541, 0xD9E2EA, 0x5BC0BE, 0xD9E2EA, 0x1C2541, dark: true)
+        case .lagoon:     Self.bold(0x1A4C59, 0xFFEED9, 0xC18652, 0xE9C5A2, 0x1A4C59, dark: true)
+        case .forest:     Self.bold(0x1F3123, 0xF0DFC1, 0xBE6C11, 0xF0DFC1, 0x1F3123, dark: true)
+        case .iris:       Self.bold(0x463A5D, 0xF5E2AB, 0xAA87AF, 0xF5E2AB, 0x463A5D, dark: true)
+        case .emerald:    Self.bold(0x123F36, 0xE8DCC4, 0xC49A45, 0xE8DCC4, 0x123F36, dark: true)
+        case .admiral:    Self.bold(0x133458, 0xFAF7BB, 0xD99B21, 0xFAF7BB, 0x133458, dark: true)
         }
     }
 }
@@ -90,12 +118,15 @@ enum Palette: String, CaseIterable, Codable {
 // MARK: - Dial, type and motion options
 
 enum DialStyle: String, CaseIterable, Codable {
-    case numerals, index, quiet
+    case numerals, index, quiet, roman, sector, hairline
     var title: String {
         switch self {
         case .numerals: "Numerals"
         case .index: "Index"
         case .quiet: "Quiet"
+        case .roman: "Roman"
+        case .sector: "Sector"
+        case .hairline: "Hairline"
         }
     }
 }

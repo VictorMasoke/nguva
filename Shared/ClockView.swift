@@ -72,7 +72,7 @@ final class ClockView: NSView {
         CGPoint(x: C.x + r * sin(angle), y: C.y + r * cos(angle))
     }
 
-    private enum Tip { case flat, point, round }
+    private enum Tip { case flat, point, round, leaf }
 
     private struct HandSpec {
         var len, tail, wBase, wTip: CGFloat
@@ -90,17 +90,29 @@ final class ClockView: NSView {
         let night = colors.glows
         switch config.style {
         case .numerals:
-            return Hands(hour: HandSpec(len: 0.5, tail: 0.1, wBase: 0.05, wTip: 0.036, tip: .point, lume: night),
-                         minute: HandSpec(len: 0.86, tail: 0.12, wBase: 0.036, wTip: 0.022, tip: .point, lume: night),
-                         secLen: 0.9, secTail: 0.22, secW: 0.008, cap: 0.078, secCap: 0.04)
+            return Hands(hour: HandSpec(len: 0.5, tail: 0.09, wBase: 0.044, wTip: 0.03, tip: .point, lume: night),
+                         minute: HandSpec(len: 0.86, tail: 0.11, wBase: 0.032, wTip: 0.018, tip: .point, lume: night),
+                         secLen: 0.9, secTail: 0.2, secW: 0.006, cap: 0.07, secCap: 0.034)
         case .index:
-            return Hands(hour: HandSpec(len: 0.56, tail: 0.1, wBase: 0.066, wTip: 0.06, tip: .flat, lume: true),
-                         minute: HandSpec(len: 0.88, tail: 0.12, wBase: 0.048, wTip: 0.042, tip: .flat, lume: true),
-                         secLen: 0.9, secTail: 0.24, secW: 0.01, cap: 0.092, secCap: 0.05)
+            return Hands(hour: HandSpec(len: 0.56, tail: 0.09, wBase: 0.058, wTip: 0.052, tip: .flat, lume: true),
+                         minute: HandSpec(len: 0.88, tail: 0.11, wBase: 0.042, wTip: 0.036, tip: .flat, lume: true),
+                         secLen: 0.9, secTail: 0.22, secW: 0.008, cap: 0.082, secCap: 0.044)
         case .quiet:
-            return Hands(hour: HandSpec(len: 0.5, tail: 0, wBase: 0.032, wTip: 0.032, tip: .round, lume: night),
-                         minute: HandSpec(len: 0.84, tail: 0, wBase: 0.022, wTip: 0.022, tip: .round, lume: night),
-                         secLen: 0.86, secTail: 0.15, secW: 0.006, cap: 0.054, secCap: 0.03)
+            return Hands(hour: HandSpec(len: 0.5, tail: 0, wBase: 0.028, wTip: 0.028, tip: .round, lume: night),
+                         minute: HandSpec(len: 0.84, tail: 0, wBase: 0.019, wTip: 0.019, tip: .round, lume: night),
+                         secLen: 0.86, secTail: 0.15, secW: 0.005, cap: 0.048, secCap: 0.026)
+        case .roman:
+            return Hands(hour: HandSpec(len: 0.5, tail: 0.06, wBase: 0.014, wTip: 0.062, tip: .leaf, lume: night),
+                         minute: HandSpec(len: 0.8, tail: 0.08, wBase: 0.01, wTip: 0.046, tip: .leaf, lume: night),
+                         secLen: 0.9, secTail: 0.18, secW: 0.005, cap: 0.05, secCap: 0.026)
+        case .sector:
+            return Hands(hour: HandSpec(len: 0.52, tail: 0.08, wBase: 0.03, wTip: 0.02, tip: .point, lume: night),
+                         minute: HandSpec(len: 0.86, tail: 0.1, wBase: 0.022, wTip: 0.012, tip: .point, lume: night),
+                         secLen: 0.92, secTail: 0.22, secW: 0.0045, cap: 0.046, secCap: 0.024)
+        case .hairline:
+            return Hands(hour: HandSpec(len: 0.5, tail: 0, wBase: 0.016, wTip: 0.016, tip: .round, lume: night),
+                         minute: HandSpec(len: 0.84, tail: 0, wBase: 0.011, wTip: 0.011, tip: .round, lume: night),
+                         secLen: 0.88, secTail: 0.12, secW: 0.0035, cap: 0.03, secCap: 0.018)
         }
     }
 
@@ -144,19 +156,14 @@ final class ClockView: NSView {
         startMotion()
     }
 
-    /// The dial surface: a fine matte grain and soft light from the top left, fading towards the edges.
+    /// The dial surface: soft light from the top left, fading towards the edges.
     private func buildSurface(_ root: CALayer) {
-        let grain = CALayer()
-        grain.frame = bounds
-        grain.backgroundColor = Self.grain(dark: colors.dark)
-        root.addSublayer(grain)
-
         let light = CAGradientLayer()
         light.type = .radial
         light.frame = bounds
         light.startPoint = CGPoint(x: 0.3, y: 0.78)
         light.endPoint = CGPoint(x: 1.3, y: -0.3)
-        light.colors = [NSColor.white.withAlphaComponent(colors.dark ? 0.05 : 0.2).cgColor, NSColor.white.withAlphaComponent(0).cgColor]
+        light.colors = [NSColor.white.withAlphaComponent(colors.dark ? 0.04 : 0.13).cgColor, NSColor.white.withAlphaComponent(0).cgColor]
         root.addSublayer(light)
 
         let shade = CAGradientLayer()
@@ -164,29 +171,9 @@ final class ClockView: NSView {
         shade.frame = bounds
         shade.startPoint = CGPoint(x: 0.5, y: 0.5)
         shade.endPoint = CGPoint(x: 1.2, y: 1.2)
-        shade.colors = [NSColor.black.withAlphaComponent(0).cgColor, NSColor.black.withAlphaComponent(colors.dark ? 0.3 : 0.07).cgColor]
+        shade.colors = [NSColor.black.withAlphaComponent(0).cgColor, NSColor.black.withAlphaComponent(colors.dark ? 0.22 : 0.05).cgColor]
         shade.locations = [0.45, 1]
         root.addSublayer(shade)
-    }
-
-    private static var grainCache: [Bool: CGColor] = [:]
-    private static func grain(dark: Bool) -> CGColor {
-        if let g = grainCache[dark] { return g }
-        let n = 160
-        var rng = SystemRandomNumberGenerator()
-        var px = [UInt8](repeating: 0, count: n * n * 4)
-        for i in 0..<(n * n) {
-            let v = UInt8.random(in: 0...255, using: &rng)
-            let a = UInt8(Double(dark ? 10 : 9) * Double(UInt8.random(in: 0...255, using: &rng)) / 255)
-            let pre = UInt8(Int(v) * Int(a) / 255)
-            px[i * 4] = pre; px[i * 4 + 1] = pre; px[i * 4 + 2] = pre; px[i * 4 + 3] = a
-        }
-        let ctx = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
-                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        let image = NSImage(cgImage: ctx.makeImage()!, size: NSSize(width: n, height: n))
-        let c = NSColor(patternImage: image).cgColor
-        grainCache[dark] = c
-        return c
     }
 
     // MARK: Printed: ticks, numerals, minute numbers, signature
@@ -202,13 +189,26 @@ final class ClockView: NSView {
         face.addSublayer(t)
     }
 
-    private func text(_ s: String, font: CTFont, color: NSColor, at p: CGPoint, box: CGSize, tracking: CGFloat = 0) {
+    private func text(_ s: String, font: CTFont, color: NSColor, at p: CGPoint, box: CGSize, tracking: CGFloat = 0, angle: CGFloat = 0) {
         let l = GlyphLayer()
         l.text = s; l.font = font; l.color = color.cgColor; l.tracking = tracking
         l.bounds = CGRect(origin: .zero, size: box)
         l.position = p
+        if angle != 0 { l.setAffineTransform(CGAffineTransform(rotationAngle: -angle)) }
         l.contentsScale = scale
         l.setNeedsDisplay()
+        face.addSublayer(l)
+    }
+
+    /// A printed hairline circle (a bordered layer: no bitmap, drawn by the GPU).
+    private func ring(_ r: CGFloat, width: CGFloat, color: NSColor) {
+        let l = CALayer()
+        let d = 2 * r * R
+        l.bounds = CGRect(x: 0, y: 0, width: d, height: d)
+        l.position = C
+        l.cornerRadius = d / 2
+        l.borderWidth = max(0.5, width * R)
+        l.borderColor = color.cgColor
         face.addSublayer(l)
     }
 
@@ -217,32 +217,68 @@ final class ClockView: NSView {
         case .numerals: 0.72
         case .index: 0.56
         case .quiet: 0.62
+        case .roman: 0.6
+        case .sector: 0.69
+        case .hairline: 0.68
         }
     }
 
     private func buildPrinted() {
         let c = colors
         let tf = config.typeface
-        let minor = c.ink.withAlphaComponent(0.45)
+        let minor = c.ink.withAlphaComponent(0.36)
+        func each60(_ body: (Int, CGFloat) -> Void) { for i in 0..<60 { body(i, CGFloat(i) / 60 * 2 * .pi) } }
 
-        if config.style != .quiet {
-            for i in 0..<60 where i % 5 != 0 {
-                printedTick(0.006, 0.036, at: 0.925, angle: CGFloat(i) / 60 * 2 * .pi, color: minor)
-            }
-        } else {
-            for i in 0..<60 where i % 5 != 0 {
+        switch config.style {
+        case .numerals, .index:
+            each60 { i, a in if i % 5 != 0 { printedTick(0.0045, 0.034, at: 0.925, angle: a, color: minor) } }
+        case .quiet:
+            each60 { i, a in
+                guard i % 5 != 0 else { return }
                 let d = CALayer()
-                let s = 0.009 * R
+                let s = 0.008 * R
                 d.bounds = CGRect(x: 0, y: 0, width: s, height: s)
                 d.cornerRadius = s / 2
-                d.position = polar(0.93 * R, CGFloat(i) / 60 * 2 * .pi)
+                d.position = polar(0.93 * R, a)
                 d.backgroundColor = minor.cgColor
                 face.addSublayer(d)
+            }
+        case .roman:
+            // A railway track: two hairlines with the minutes between them.
+            ring(0.905, width: 0.003, color: c.ink.withAlphaComponent(0.55))
+            ring(0.965, width: 0.003, color: c.ink.withAlphaComponent(0.55))
+            each60 { i, a in
+                if i % 5 == 0 { printedTick(0.008, 0.06, at: 0.935, angle: a, color: c.ink) }
+                else { printedTick(0.0035, 0.06, at: 0.935, angle: a, color: minor) }
+            }
+            let romans = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
+            let font = tf.font(.numeral, size: 0.105 * R)
+            for h in 0..<12 {
+                let a = CGFloat(h) / 12 * 2 * .pi
+                text(romans[h], font: font, color: c.ink, at: polar(0.79 * R, a), box: CGSize(width: 0.32 * R, height: 0.16 * R), angle: a)
+            }
+        case .sector:
+            ring(0.3, width: 0.003, color: c.ink.withAlphaComponent(0.4))
+            ring(0.78, width: 0.003, color: c.ink.withAlphaComponent(0.55))
+            ring(0.86, width: 0.003, color: c.ink.withAlphaComponent(0.55))
+            ring(0.955, width: 0.003, color: c.ink.withAlphaComponent(0.55))
+            each60 { i, a in
+                if i % 5 == 0 { printedTick(0.007, 0.175, at: 0.8675, angle: a, color: c.ink) }
+                else { printedTick(0.0035, 0.095, at: 0.9075, angle: a, color: minor) }
+            }
+            let font = tf.font(.numeral, size: 0.085 * R)
+            for h in 1...12 where !(h == 3 && config.date) {
+                text("\(h)", font: font, color: c.ink, at: polar(0.69 * R, CGFloat(h) / 12 * 2 * .pi), box: CGSize(width: 0.22 * R, height: 0.16 * R))
+            }
+        case .hairline:
+            each60 { i, a in
+                if i % 5 == 0 { printedTick(0.0055, 0.09, at: 0.905, angle: a, color: c.ink) }
+                else { printedTick(0.003, 0.04, at: 0.93, angle: a, color: minor) }
             }
         }
 
         if config.style == .numerals {
-            let font = tf.font(.numeral, size: 0.145 * R)
+            let font = tf.font(.numeral, size: 0.14 * R)
             for h in 1...12 where !(h == 3 && config.date) {
                 text("\(h)", font: font, color: c.ink, at: polar(0.72 * R, CGFloat(h) / 12 * 2 * .pi),
                      box: CGSize(width: 0.34 * R, height: 0.25 * R))
@@ -250,17 +286,22 @@ final class ClockView: NSView {
         }
 
         if config.minutes {
-            let font = tf.font(.numeral, size: 0.05 * R)
-            let r: CGFloat = 1.055
+            let font = tf.font(.numeral, size: 0.043 * R)
+            let r: CGFloat = config.style == .roman || config.style == .sector ? 1.05 : 1.055
             for m in stride(from: 5, through: 60, by: 5) {
-                text("\(m)", font: font, color: c.ink.withAlphaComponent(c.dark ? 0.85 : 0.7),
+                text("\(m)", font: font, color: c.ink.withAlphaComponent(c.dark ? 0.62 : 0.55),
                      at: polar(r * R, CGFloat(m) / 60 * 2 * .pi), box: CGSize(width: 0.14 * R, height: 0.1 * R))
             }
         }
 
-        let brandY: CGFloat = config.style == .numerals ? 0.4 : 0.48
-        text("NGUVA", font: tf.font(.brand, size: 0.038 * R), color: c.ink.withAlphaComponent(0.8),
-             at: CGPoint(x: C.x, y: C.y + brandY * R), box: CGSize(width: 0.6 * R, height: 0.1 * R), tracking: 0.038 * R * 0.36)
+        let brandY: CGFloat
+        switch config.style {
+        case .numerals, .roman: brandY = 0.4
+        case .sector: brandY = 0.45
+        default: brandY = 0.48
+        }
+        text("NGUVA", font: tf.font(.brand, size: 0.032 * R), color: c.ink.withAlphaComponent(0.6),
+             at: CGPoint(x: C.x, y: C.y + brandY * R), box: CGSize(width: 0.6 * R, height: 0.1 * R), tracking: 0.032 * R * 0.4)
 
         if config.date {
             let w = DateWindowLayer()
@@ -290,19 +331,26 @@ final class ClockView: NSView {
 
         switch config.style {
         case .numerals:
-            for h in 0..<12 { add(0.02, 0.075, r: 0.9, angle: CGFloat(h) / 12 * 2 * .pi) }
+            for h in 0..<12 { add(0.016, 0.07, r: 0.9, angle: CGFloat(h) / 12 * 2 * .pi) }
         case .index:
-            for h in 1..<12 { add(0.05, 0.2, r: 0.82, angle: CGFloat(h) / 12 * 2 * .pi) }
-            for dx in [-0.036, 0.036] as [CGFloat] {
-                markers.append(Marker(size: CGSize(width: 0.038 * R, height: 0.2 * R),
+            for h in 1..<12 { add(0.044, 0.19, r: 0.825, angle: CGFloat(h) / 12 * 2 * .pi) }
+            for dx in [-0.032, 0.032] as [CGFloat] {
+                markers.append(Marker(size: CGSize(width: 0.034 * R, height: 0.19 * R),
                                       at: CGPoint(x: C.x + dx * R, y: C.y + 0.82 * R), angle: 0, round: false))
             }
         case .quiet:
             for h in 0..<12 {
                 let a = CGFloat(h) / 12 * 2 * .pi
-                if h % 3 == 0 { add(0.03, 0.13, r: 0.84, angle: a, round: true) } else { add(0.04, 0.04, r: 0.86, angle: a, round: true) }
+                if h % 3 == 0 { add(0.026, 0.12, r: 0.845, angle: a, round: true) } else { add(0.034, 0.034, r: 0.86, angle: a, round: true) }
+            }
+        case .roman, .sector, .hairline:
+            // Printed dials; on Night, small luminous dots mark the hours.
+            if c.glows {
+                let r: CGFloat = config.style == .sector ? 0.82 : config.style == .roman ? 0.865 : 0.82
+                for h in 0..<12 { add(0.026, 0.026, r: r, angle: CGFloat(h) / 12 * 2 * .pi, round: true) }
             }
         }
+        guard !markers.isEmpty else { return }
 
         // One shadow for all of them, cast down and to the right.
         let shadowPath = CGMutablePath()
@@ -316,18 +364,18 @@ final class ClockView: NSView {
         sh.frame = face.bounds
         sh.shadowPath = shadowPath
         sh.shadowColor = c.shadow.cgColor
-        sh.shadowOpacity = c.dark ? 0.9 : 0.55
-        sh.shadowRadius = 0.007 * R
-        sh.shadowOffset = CGSize(width: 0.003 * R, height: -0.008 * R)
+        sh.shadowOpacity = c.dark ? 0.8 : 0.42
+        sh.shadowRadius = 0.005 * R
+        sh.shadowOffset = CGSize(width: 0.002 * R, height: -0.006 * R)
         face.addSublayer(sh)
 
-        let lit = NSColor.white.withAlphaComponent(c.dark ? 0.32 : 0.6)
+        let lit = NSColor.white.withAlphaComponent(c.dark ? 0.24 : 0.45)
         for m in markers {
             let corner = m.round ? min(m.size.width, m.size.height) / 2 : min(m.size.width, m.size.height) * 0.12
             // A sliver of light along the upper-left edge.
             let edge = CALayer()
             edge.bounds = CGRect(origin: .zero, size: m.size)
-            edge.position = CGPoint(x: m.at.x - 0.0022 * R, y: m.at.y + 0.003 * R)
+            edge.position = CGPoint(x: m.at.x - 0.0016 * R, y: m.at.y + 0.0022 * R)
             edge.setAffineTransform(CGAffineTransform(rotationAngle: -m.angle))
             edge.cornerRadius = corner
             edge.backgroundColor = lit.cgColor
@@ -376,7 +424,23 @@ final class ClockView: NSView {
                                  CGPoint(x: 0, y: y1), CGPoint(x: -t, y: y1 - t * 3)])
         case .round:
             return CGPath(roundedRect: CGRect(x: -b, y: y0 - b, width: 2 * b, height: y1 - y0 + b), cornerWidth: b, cornerHeight: b, transform: nil)
+        case .leaf:
+            return leaf(base: b, width: t, from: y0, to: y1)
         }
+        p.closeSubpath()
+        return p
+    }
+
+    /// A leaf (feuille) hand: slim at the root, widest a little past the middle, ending in a fine point.
+    private func leaf(base b: CGFloat, width w: CGFloat, from y0: CGFloat, to y1: CGFloat) -> CGPath {
+        let L = y1 - y0
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: -b, y: y0))
+        p.addLine(to: CGPoint(x: b, y: y0))
+        p.addQuadCurve(to: CGPoint(x: w, y: y0 + 0.58 * L), control: CGPoint(x: w * 0.9, y: y0 + 0.3 * L))
+        p.addQuadCurve(to: CGPoint(x: 0, y: y1), control: CGPoint(x: w * 0.95, y: y0 + 0.86 * L))
+        p.addQuadCurve(to: CGPoint(x: -w, y: y0 + 0.58 * L), control: CGPoint(x: -w * 0.95, y: y0 + 0.86 * L))
+        p.addQuadCurve(to: CGPoint(x: -b, y: y0), control: CGPoint(x: -w * 0.9, y: y0 + 0.3 * L))
         p.closeSubpath()
         return p
     }
@@ -389,6 +453,9 @@ final class ClockView: NSView {
         func half(_ y: CGFloat) -> CGFloat {
             let b = h.wBase * R / 2, t = h.wTip * R / 2, y0 = -h.tail * R
             return (b + (t - b) * (y - y0) / (L - y0)) * 0.52
+        }
+        if h.tip == .leaf {
+            return leaf(base: h.wBase * R * 0.2, width: h.wTip * R * 0.24, from: 0.34 * L, to: 0.9 * L)
         }
         if h.tip == .round {
             let w = h.wBase * R * 0.5
@@ -430,8 +497,8 @@ final class ClockView: NSView {
         var t = CGAffineTransform(translationX: -bb.minX, y: -bb.minY)
         s.shadowPath = path.copy(using: &t)
         s.shadowColor = colors.shadow.cgColor
-        s.shadowOpacity = colors.dark ? 0.95 : 0.5
-        s.shadowRadius = 0.006 * R + lift * 0.45
+        s.shadowOpacity = colors.dark ? 0.85 : 0.4
+        s.shadowRadius = 0.004 * R + lift * 0.35
         s.shadowOffset = .zero
         arm.addSublayer(s)
         face.addSublayer(arm)
@@ -491,8 +558,8 @@ final class ClockView: NSView {
         capShadow.frame = CGRect(x: C.x - capD / 2 + 0.008 * R, y: C.y - capD / 2 - 0.02 * R, width: capD, height: capD)
         capShadow.shadowPath = CGPath(ellipseIn: capShadow.bounds, transform: nil)
         capShadow.shadowColor = c.shadow.cgColor
-        capShadow.shadowOpacity = c.dark ? 0.95 : 0.5
-        capShadow.shadowRadius = 0.016 * R
+        capShadow.shadowOpacity = c.dark ? 0.85 : 0.4
+        capShadow.shadowRadius = 0.012 * R
         face.addSublayer(capShadow)
         face.addSublayer(disc(capD, at: C, colors: [c.handLight, c.hand, c.hand.blended(withFraction: 0.3, of: .black) ?? c.hand]))
 
@@ -504,7 +571,9 @@ final class ClockView: NSView {
             switch config.style {
             case .index: extras.append((0.066, -0.17))
             case .quiet: extras.append((0.052, 0.68))
-            case .numerals: extras.append((0.034, -0.16))
+            case .numerals: extras.append((0.03, -0.15))
+            case .roman: extras.append((0.03, -0.13))
+            case .sector, .hairline: break
             }
             for (d, y) in extras { needle.addEllipse(in: CGRect(x: -d * R / 2, y: y * R - d * R / 2, width: d * R, height: d * R)) }
             let shadow = shadowArm(needle, lift: 0.03 * R)
@@ -514,7 +583,7 @@ final class ClockView: NSView {
             // A lit edge down one side of the needle.
             let edge = CALayer()
             edge.frame = CGRect(x: -w / 2, y: 0.02 * R, width: w * 0.4, height: (h.secLen - 0.02) * R)
-            edge.backgroundColor = NSColor.white.withAlphaComponent(0.35).cgColor
+            edge.backgroundColor = NSColor.white.withAlphaComponent(0.28).cgColor
             arm.addSublayer(edge)
             if c.glows {
                 let d = (config.style == .quiet ? 0.026 : 0.024) * R
@@ -741,7 +810,7 @@ final class DateWindowLayer: CALayer {
         let outerR = h * 0.1
 
         // The cut: a slightly darker recess.
-        let recess = c.surface.blended(withFraction: c.dark ? 0.45 : 0.2, of: .black) ?? c.surface
+        let recess = c.surface.blended(withFraction: c.dark ? 0.38 : 0.13, of: .black) ?? c.surface
         ctx.addPath(CGPath(roundedRect: b, cornerWidth: outerR, cornerHeight: outerR, transform: nil))
         ctx.setFillColor(recess.cgColor)
         ctx.fillPath()

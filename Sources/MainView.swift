@@ -108,41 +108,42 @@ struct Sidebar: View {
     private var palettes: some View {
         VStack(alignment: .leading, spacing: 12) {
             swatches(Palette.soft, label: "Soft")
+            swatches(Palette.deep, label: "Deep")
             swatches(Palette.bold, label: "Bold")
+            Text(model.config.palette.title)
+                .font(.system(size: 12, weight: .medium))
         }
     }
 
     private func swatches(_ list: [Palette], label: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-        Text(label).font(.system(size: 11)).foregroundStyle(.secondary)
-        HStack(spacing: 14) {
-            ForEach(list, id: \.self) { p in
-                let c = p.colors
-                let on = model.config.palette == p
-                Button { model.config.palette = p } label: {
-                    VStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(label).font(.system(size: 11)).foregroundStyle(.secondary)
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(28), spacing: 7), count: 8), alignment: .leading, spacing: 9) {
+                ForEach(list, id: \.self) { p in
+                    let c = p.colors
+                    let on = model.config.palette == p
+                    Button { model.config.palette = p } label: {
                         ZStack {
                             Circle().fill(Color(nsColor: c.surface))
-                            Circle().stroke(Color.primary.opacity(0.12), lineWidth: 1)
-                            Capsule().fill(Color(nsColor: c.glows ? c.lume : c.ink)).frame(width: 3, height: 13).offset(y: -5)
-                                .shadow(color: c.glows ? Color(nsColor: c.glow).opacity(0.9) : .clear, radius: 3)
-                            Capsule().fill(Color(nsColor: c.accent)).frame(width: 1.5, height: 16).rotationEffect(.degrees(120)).offset(x: 5, y: 3)
+                            Circle().stroke(Color.primary.opacity(0.14), lineWidth: 1)
+                            Capsule().fill(Color(nsColor: c.glows ? c.lume : c.ink)).frame(width: 2.2, height: 9).offset(y: -3.5)
+                                .shadow(color: c.glows ? Color(nsColor: c.glow).opacity(0.9) : .clear, radius: 2)
+                            Capsule().fill(Color(nsColor: c.accent)).frame(width: 1.2, height: 11).rotationEffect(.degrees(120)).offset(x: 3.5, y: 2)
                         }
-                        .frame(width: 42, height: 42)
-                        .overlay(Circle().stroke(Color.primary.opacity(on ? 0.9 : 0), lineWidth: 2).padding(-4))
-                        Text(p.title).font(.system(size: 10.5, weight: on ? .semibold : .regular))
-                            .foregroundStyle(on ? .primary : .secondary)
+                        .frame(width: 28, height: 28)
+                        .overlay(Circle().stroke(Color.primary.opacity(on ? 0.9 : 0), lineWidth: 1.5).padding(-3))
+                        .contentShape(Circle())
                     }
+                    .buttonStyle(.plain)
+                    .help(p.title)
                 }
-                .buttonStyle(.plain)
             }
-        }
-        .padding(.leading, 4)
+            .padding(.leading, 3)
         }
     }
 
     private var dials: some View {
-        HStack(spacing: 10) {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(88), spacing: 10), count: 3), alignment: .leading, spacing: 12) {
             ForEach(DialStyle.allCases, id: \.self) { s in
                 let on = model.config.style == s
                 Button { model.config.style = s } label: {
@@ -164,6 +165,7 @@ struct Sidebar: View {
         var c = model.config
         c.style = s
         c.seconds = .sweep
+        c.minutes = false
         return c
     }
 

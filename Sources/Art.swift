@@ -46,16 +46,26 @@ enum Art {
         let looks: [(String, Palette, DialStyle, Typeface)] = [
             ("linen", .linen, .numerals, .jost),
             ("night", .night, .index, .jost),
+            ("indigo", .indigo, .roman, .instrument),
+            ("lagoon", .lagoon, .sector, .jost),
+            ("eucalyptus", .eucalyptus, .hairline, .jost),
+            ("emerald", .emerald, .roman, .instrument),
+            ("harbour", .harbour, .index, .shoulders),
+            ("olive", .olive, .sector, .instrument),
+            ("ember", .ember, .quiet, .jost),
+            ("iris", .iris, .hairline, .instrument),
+            ("forest", .forest, .numerals, .instrument),
+            ("admiral", .admiral, .sector, .shoulders),
             ("sage", .sage, .quiet, .instrument),
             ("mist", .mist, .index, .shoulders),
             ("clay", .clay, .numerals, .instrument),
-            ("night-numerals", .night, .numerals, .shoulders),
-            ("linen-quiet", .linen, .quiet, .jost),
+            ("night-roman", .night, .roman, .instrument),
             ("chalk", .chalk, .numerals, .jost),
             ("noir", .noir, .index, .shoulders),
             ("cobalt", .cobalt, .quiet, .jost),
             ("saffron", .saffron, .index, .jost),
             ("vermilion", .vermilion, .numerals, .instrument),
+            ("bordeaux", .bordeaux, .roman, .instrument),
         ]
         for (name, p, s, t) in looks {
             var c = NguvaConfig()

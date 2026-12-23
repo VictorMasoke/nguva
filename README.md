@@ -3,7 +3,7 @@
 <h1 align="center">Nguva for Mac</h1>
 
 <p align="center"><strong>A big, quiet wall-clock screen saver for macOS.</strong><br>
-Your whole screen becomes the dial: ten soft and bold colours, raised markers, bevelled hands, minute numbers, a real date window, a glowing Night theme and a burn-in guard.</p>
+Your whole screen becomes the dial: twenty-one colours, six dials, raised markers, bevelled hands, minute numbers, a real date window, a glowing Night theme and a burn-in guard.</p>
 
 <p align="center">
   <a href="https://github.com/VictorMasoke/nguva/releases/latest/download/Nguva.dmg"><b>Download Nguva.dmg</b></a> ·
@@ -18,7 +18,7 @@ Your whole screen becomes the dial: ten soft and bold colours, raised markers, b
   <img alt="Price" src="https://img.shields.io/badge/price-free-E0442A">
 </p>
 
-![Nguva in Linen: a soft off-white screen that is the dial, with charcoal bevelled hands, raised markers, minute numbers and a date window at three o'clock](docs/assets/shots/linen.jpg)
+![Nguva in Indigo with the Roman dial: warm paper surface, indigo leaf hands, Roman numerals on a railway track and a date window at three o'clock](docs/assets/shots/indigo.jpg)
 
 *Nguva* is the Shona word for time.
 
@@ -43,8 +43,8 @@ Your whole screen becomes the dial: ten soft and bold colours, raised markers, b
 | **Night** | A dark dial with steel hands and markers whose luminous inserts glow, like a real watch in the dark. |
 | **Minute numbers** | 5, 10, 15 … 60 around the minute track (can be turned off). |
 | **Date window** | A cut-out at three o'clock: recessed frame, date wheel, and the shadow of the dial's edge. Changes at midnight. |
-| **Ten colourways** | Soft: Linen, Sage, Mist, Clay and Night. Bold, high contrast: Chalk, Noir, Cobalt, Saffron and Vermilion. |
-| **Three dials** | *Numerals* (Bauhaus-style figures), *Index* (framed batons with lume), *Quiet* (dots and four bars). |
+| **Twenty-one colourways** | *Soft:* Linen, Sage, Mist, Clay, Eucalyptus, Indigo, Olive, Ember. *Deep:* Night, Harbour, Lagoon, Forest, Iris, Emerald, Admiral. *Bold:* Chalk, Noir, Cobalt, Saffron, Vermilion, Bordeaux. Many are drawn from palettes on [Color Hunt](https://colorhunt.co). |
+| **Six dials** | *Numerals* (Bauhaus-style figures), *Index* (framed batons with lume), *Quiet* (dots and four bars), *Roman* (radial numerals on a railway track, leaf hands), *Sector* (concentric rings, 1930s instrument style), *Hairline* (almost nothing on it). |
 | **Three typefaces** | Jost, Instrument Serif and Big Shoulders Display, bundled under the SIL Open Font License. |
 | **Seconds hand** | Smooth sweep, a ticking hand with a little spring, or none. |
 | **Burn-in guard** | The clock drifts slowly across the screen. *Strong* adds wider drift and a slow size breathing. Optional dimming after an hour. |
@@ -55,14 +55,14 @@ Your whole screen becomes the dial: ten soft and bold colours, raised markers, b
 
 | | |
 |---|---|
-| ![Night, Index dial with glowing lume](docs/assets/shots/night.jpg) | ![Sage, Quiet dial](docs/assets/shots/sage.jpg) |
-| Night · Index · Jost | Sage · Quiet · Instrument Serif |
-| ![Mist, Index dial](docs/assets/shots/mist.jpg) | ![Clay, Numerals dial](docs/assets/shots/clay.jpg) |
-| Mist · Index · Big Shoulders | Clay · Numerals · Instrument Serif |
-| ![Noir, Index dial](docs/assets/shots/noir.jpg) | ![Saffron, Index dial](docs/assets/shots/saffron.jpg) |
-| Noir · Index · Big Shoulders (bold) | Saffron · Index · Jost (bold) |
-| ![Cobalt, Quiet dial](docs/assets/shots/cobalt.jpg) | ![Vermilion, Numerals dial](docs/assets/shots/vermilion.jpg) |
-| Cobalt · Quiet · Jost (bold) | Vermilion · Numerals · Instrument Serif (bold) |
+| ![Lagoon, Sector dial](docs/assets/shots/lagoon.jpg) | ![Eucalyptus, Hairline dial](docs/assets/shots/eucalyptus.jpg) |
+| Lagoon · Sector · Jost | Eucalyptus · Hairline · Jost |
+| ![Night, Index dial with glowing lume](docs/assets/shots/night.jpg) | ![Emerald, Roman dial](docs/assets/shots/emerald.jpg) |
+| Night · Index · Jost | Emerald · Roman · Instrument Serif |
+| ![Linen, Numerals dial](docs/assets/shots/linen.jpg) | ![Olive, Sector dial](docs/assets/shots/olive.jpg) |
+| Linen · Numerals · Jost | Olive · Sector · Instrument Serif |
+| ![Iris, Hairline dial](docs/assets/shots/iris.jpg) | ![Bordeaux, Roman dial](docs/assets/shots/bordeaux.jpg) |
+| Iris · Hairline · Instrument Serif | Bordeaux · Roman · Instrument Serif (bold) |
 
 The app, with its live preview:
 
@@ -130,7 +130,7 @@ Fonts/       the three bundled OFL typefaces and their licences
 docs/        the website (GitHub Pages)
 ```
 
-- **Rendering.** The clock is a tree of small `CALayer`s: plain coloured layers for markers, tight `CAShapeLayer`s for the hand facets and lume, and tiny drawn layers for numerals and the date window. The surface is a flat colour with a tiled grain and two soft radial lights. Nothing is one big bitmap, so memory stays low at 6K and edges stay sharp.
+- **Rendering.** The clock is a tree of small `CALayer`s: plain coloured layers for markers, tight `CAShapeLayer`s for the hand facets and lume, and tiny drawn layers for numerals and the date window. The surface is a flat colour lit by two very soft radial gradients. Nothing is one big bitmap, so memory stays low at 6K and edges stay sharp.
 - **Depth.** Raised markers share one cast shadow (a single `shadowPath`) and each has a light sliver offset up-left. Night's lume glows through a coloured shadow with no offset.
 - **Hands.** Each hand gets a `transform.rotation.z` animation lasting 60 s, 1 h or 12 h, repeating forever, started from the current angle. Its shadow is a blurred twin a little lower down that turns with it, so light always falls from above.
 - **Settings.** The app writes `config.json` into the installed saver and re-signs it. The saver also reads `ScreenSaverDefaults` from its Options sheet, and uses whichever copy is newer.
